@@ -11,7 +11,9 @@ function SubmissionsStatusNote({ status }: { status: SubmissionStatus }) {
 			If this is a new character,{" "}
 			<a
 				href="https://wiki.concordlarp.com/index.php/Character_Creation"
-				className="text-muted-foreground underline"
+				target="_blank"
+				rel="noreferrer"
+				className="text-special underline"
 			>
 				check what you can do before your character is approved.
 			</a>
