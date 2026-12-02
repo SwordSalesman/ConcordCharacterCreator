@@ -24,18 +24,46 @@ export const skills: Skill[] = [
 		prereq: "Magus",
 	},
 	{
-		name: "Battle Mage",
+		name: "Arcane Savant",
 		tree: "Magic",
-		cost: 3,
+		cost: 2,
 		prereq: "Magus",
-		exclusion: "Bloodmage",
+		exclusion: "Swordmage",
 	},
 	{
 		name: "Bloodmage",
 		tree: "Magic",
 		cost: 3,
+		prereq: "Arcane Savant",
+		exclusion: "Spellweaver",
+	},
+	{
+		name: "Spellweaver",
+		tree: "Magic",
+		cost: 3,
+		prereq: "Arcane Savant",
+		exclusion: "Bloodmage",
+	},
+	{
+		name: "Swordmage",
+		tree: "Magic",
+		cost: 2,
 		prereq: "Magus",
+		exclusion: "Arcane Savant",
+	},
+	{
+		name: "Arcane Guardian",
+		tree: "Magic",
+		cost: 3,
+		prereq: "Swordmage",
 		exclusion: "Battle Mage",
+	},
+	{
+		name: "Battle Mage",
+		tree: "Magic",
+		cost: 3,
+		prereq: "Swordmage",
+		exclusion: "Arcane Guardian",
 	},
 	{
 		name: "Magus",
@@ -154,46 +182,131 @@ export const skills: Skill[] = [
 		costExtra: 0,
 		prereq: "Apothecary",
 	},
+	// Divine Lore Skills
+	// These skills have special rules which are handles in form-rules rather than here
+	// Lumos
 	{
-		name: "Divine Lore Anarch (2)",
+		name: "Faithful (Lumos)",
+		tree: "Religious",
+		cost: 1,
+	},
+	{
+		name: "Divine Invoker (Lumos) (1)",
 		tree: "Religious",
 		cost: 2,
+		prereq: "Faithful (Lumos)",
 		costExtra: 1,
 	},
 	{
-		name: "Divine Lore Lumos (2)",
-		tree: "Religious",
-		cost: 2,
-		costExtra: 1,
-	},
-	{
-		name: "Divine Lore Arcadian (2)",
-		tree: "Religious",
-		cost: 2,
-		costExtra: 1,
-	},
-	{
-		name: "Divine Lore Panoply (2)",
-		tree: "Religious",
-		cost: 2,
-		costExtra: 1,
-	},
-	{
-		name: "Divine Lore Cervitas (2)",
-		tree: "Religious",
-		cost: 2,
-		costExtra: 1,
-	},
-	{
-		name: "Divine Lore Stallia (2)",
-		tree: "Religious",
-		cost: 2,
-		costExtra: 1,
-	},
-	{
-		name: "Extra Ceremony (1)",
+		name: "Additional Mastery (Lumos) (1)",
 		tree: "Religious",
 		cost: 1,
 		costExtra: 0,
+		prereq: "Divine Invoker (Lumos) (1)",
+	},
+	// Arcadian
+	{
+		name: "Faithful (Arcadian)",
+		tree: "Religious",
+		cost: 1,
+	},
+	{
+		name: "Divine Invoker (Arcadian) (1)",
+		tree: "Religious",
+		cost: 2,
+		prereq: "Faithful (Arcadian)",
+		costExtra: 1,
+	},
+	{
+		name: "Additional Mastery (Arcadian) (1)",
+		tree: "Religious",
+		cost: 1,
+		costExtra: 0,
+		prereq: "Divine Invoker (Arcadian) (1)",
+	},
+	// Cervitas
+	{
+		name: "Faithful (Cervitas)",
+		tree: "Religious",
+		cost: 1,
+	},
+	{
+		name: "Divine Invoker (Cervitas) (1)",
+		tree: "Religious",
+		cost: 2,
+		prereq: "Faithful (Cervitas)",
+		costExtra: 1,
+	},
+	{
+		name: "Additional Mastery (Cervitas) (1)",
+		tree: "Religious",
+		cost: 1,
+		costExtra: 0,
+		prereq: "Divine Invoker (Cervitas) (1)",
+	},
+	// Panoply
+	{
+		name: "Faithful (Panoply)",
+		tree: "Religious",
+		cost: 1,
+	},
+	{
+		name: "Divine Invoker (Panoply) (1)",
+		tree: "Religious",
+		cost: 2,
+		prereq: "Faithful (Panoply)",
+		costExtra: 1,
+	},
+	{
+		name: "Additional Mastery (Panoply) (1)",
+		tree: "Religious",
+		cost: 1,
+		costExtra: 0,
+		prereq: "Divine Invoker (Panoply) (1)",
+	},
+	// Stallia
+	{
+		name: "Faithful (Stallia)",
+		tree: "Religious",
+		cost: 1,
+	},
+	{
+		name: "Divine Invoker (Stallia) (1)",
+		tree: "Religious",
+		cost: 2,
+		prereq: "Faithful (Stallia)",
+		costExtra: 1,
+	},
+	{
+		name: "Additional Mastery (Stallia) (1)",
+		tree: "Religious",
+		cost: 1,
+		costExtra: 0,
+		prereq: "Divine Invoker (Stallia) (1)",
+	},
+	// Anarch
+	{
+		name: "Faithful (Anarch)",
+		tree: "Religious",
+		cost: 1,
+	},
+	{
+		name: "Divine Invoker (Anarch) (1)",
+		tree: "Religious",
+		cost: 2,
+		prereq: "Faithful (Anarch)",
+		costExtra: 1,
+	},
+	{
+		name: "Additional Mastery (Anarch) (1)",
+		tree: "Religious",
+		cost: 1,
+		costExtra: 0,
+		prereq: "Divine Invoker (Anarch) (1)",
+	},
+	{
+		name: "Priest",
+		tree: "Religious",
+		cost: 2,
 	},
 ];

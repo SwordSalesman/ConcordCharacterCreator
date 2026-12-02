@@ -118,6 +118,20 @@ describe("skill rules", () => {
 		});
 	});
 
+	it("allows Faithful in two Spheres but not a third", () => {
+		const one = form({ gamesPlayed: 1, skills: ["Faithful (Lumos)"] });
+		expect(getChoiceForField(one, "skills", "Faithful (Arcadian)")).toMatchObject({ canSelect: true });
+
+		const two = applyFieldSideEffects(
+			{ ...one, skills: ["Faithful (Lumos)", "Faithful (Arcadian)"] },
+			"skills",
+		);
+		expect(two.skills).toEqual(["Faithful (Lumos)", "Faithful (Arcadian)"]);
+		expect(getChoiceForField(two, "skills", "Faithful (Cervitas)")).toMatchObject({
+			canSelect: false, selectReason: "Cannot take Faithful in more than two Spheres",
+		});
+	});
+
 	it.each([
 		{ gamesPlayed: 0, allowed: false },
 		{ gamesPlayed: 1, allowed: true },

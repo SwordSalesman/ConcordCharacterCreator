@@ -150,6 +150,22 @@ function ineligible(reason: string): Eligibility {
 	return { eligible: false, reason };
 }
 
+// 📖 Religious Skills.
+// 1. Priest requires taking Faithful in one of the Spheres
+// 2. You cannot take Faithful in more than two Spheres.
+// These rules are weird and different to all other skills, so handle them here rather than in the skills json
+// `selected` may already include `skill` (normalizeSkills re-checks selected skills), so only count the others.
+function religiousSkillEligibility(skill: string, selected: string[]): Eligibility {
+	const otherFaithfulSkills = selected.filter((s) => s.startsWith("Faithful (") && s !== skill);
+	if (skill === "Priest" && otherFaithfulSkills.length === 0) {
+		return ineligible("Priest requires taking Faithful in one of the Spheres");
+	}
+	if (skill.startsWith("Faithful (") && otherFaithfulSkills.length >= 2) {
+		return ineligible("Cannot take Faithful in more than two Spheres");
+	}
+	return eligible;
+}
+
 // 📖 A skill requires its prerequisite and cannot conflict with another selected skill.
 function skillDependencyEligibility(skill: string, selected: string[]): Eligibility {
 	const data = getSkillData(skill);
@@ -159,6 +175,9 @@ function skillDependencyEligibility(skill: string, selected: string[]): Eligibil
 	}
 	if (data.exclusion && selected.includes(data.exclusion)) {
 		return ineligible(`Conflicts with '${data.exclusion}'`);
+	}
+	if (data.tree === "Religious") {
+		return religiousSkillEligibility(skill, selected);
 	}
 	return eligible;
 }
@@ -493,7 +512,7 @@ export function applyFieldSideEffects(state: FormState, field: keyof FormState):
 }
 
 // Builds the common eligibility result consumed by both pages and reducer actions.
-function makeChoice<T>(
+function constructChoice<T>(
 	value: T,
 	selected: boolean,
 	canSelect: boolean,
@@ -525,7 +544,7 @@ function choiceForList<T>({
 		const selected = selectedNames.includes(name);
 		const eligibility = eligibilityOf(item);
 		const atCapacity = selectedNames.length >= maximum;
-		return makeChoice(
+		return constructChoice(
 			item,
 			selected,
 			selected || (eligibility.eligible && !atCapacity),
@@ -553,7 +572,7 @@ function skillChoices(state: FormState): RuleChoice<Skill>[] {
 	return candidates.map((skill) => {
 		const selected = state.skills.includes(skill.name);
 		const eligibility = skillEligibility(skill, state);
-		return makeChoice(
+		return constructChoice(
 			skill,
 			selected,
 			eligibility.eligible,

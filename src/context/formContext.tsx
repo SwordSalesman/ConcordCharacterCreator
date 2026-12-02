@@ -165,6 +165,7 @@ interface FormContextInterface {
 	resetForm: () => void;
 	remaining: Remaining;
 	maximum: Maximum;
+	// Derived from form: available and selected options with eligibility and reasons, not saved state.
 	choices: ReturnType<typeof getHeroChoices>;
 	investmentTier: {
 		isFirstGame: boolean;
