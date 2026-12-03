@@ -40,7 +40,7 @@ import { Chip } from "@/components/common/Chip/Chip";
 import { Button } from "@/components/common/Button/Button";
 import { CraftType } from "@/data/tables/crafts";
 import { ContentPane } from "@/components/creator/ContentPane/ContentPane";
-import { gridMirrorStyle } from "@/styles/Global";
+import { CHIP_ICON_SIZE, gridMirrorStyle } from "@/styles/Global";
 import { useState } from "react";
 import { Modal } from "@/components/common/Modal/Modal";
 import { Remaining, RuleChoice } from "@/context/formContext";
@@ -58,71 +58,69 @@ const chipIcons = true;
 function investmentIcon(type: string) {
 	switch (type) {
 		case "Military":
-			return <GiSwordsEmblem />;
+			return GiSwordsEmblem;
 		case "Naval":
-			return <GiGalleon />;
+			return GiGalleon;
 		case "Herb Garden":
-			return <GiFallingLeaf />;
+			return GiFallingLeaf;
 		case "Leyline":
-			return <GiCrystalGrowth />;
+			return GiCrystalGrowth;
 		case "Congregation":
-			return <GiOpenBook />;
+			return GiOpenBook;
 		case "Business":
-			return <GiLockedChest />;
+			return GiLockedChest;
 		case "Farm":
-			return <GiWheat />;
+			return GiWheat;
 		case "Wilderness":
-			return <GiFruitTree />;
+			return GiFruitTree;
 		case "Mine":
-			return <GiWarPick />;
+			return GiWarPick;
 		default:
-			return <></>;
+			return undefined;
 	}
 }
 
 function chipIcon(type: CraftType) {
-	if (!chipIcons) return <></>;
-
 	switch (type) {
 		case "Weapon: One Handed":
-			return <GiBroadsword />;
+			return GiBroadsword;
 		case "Weapon: Great Weapon":
-			return <GiBattleAxe />;
+			return GiBattleAxe;
 		case "Weapon: Short Weapon":
-			return <GiBroadDagger />;
+			return GiBroadDagger;
 		case "Weapon: Polearm":
 		case "Weapon: Stave":
-			return <GiCrystalWand />;
+			return GiCrystalWand;
 		case "Weapon Pair: Short Weapon and One Handed Weapon":
 		case "Weapon Pair: One Handed":
-			return <GiCrossedSwords />;
+			return GiCrossedSwords;
 		case "Weapon: Bow":
-			return <GiPocketBow />;
+			return GiPocketBow;
 		case "Armour: Light":
-			return <GiNinjaArmor />;
+			return GiNinjaArmor;
 		case "Armour: Medium":
-			return <GiChestArmor />;
+			return GiChestArmor;
 		case "Armour: Heavy":
-			return <GiArmorVest />;
+			return GiArmorVest;
 		case "Armour: Clothes":
-			return <GiRobe />;
+			return GiRobe;
 		case "Talisman: Tool":
-			return <GiHammerNails />;
+			return GiHammerNails;
 		case "Talisman: Shield":
-			return <GiCheckedShield />;
+			return GiCheckedShield;
 		case "Talisman: Jewellery":
-			return <GiGemNecklace />;
+			return GiGemNecklace;
 		case "Talisman: Battlemages Circlet":
-			return <GiCrenelCrown />;
+			return GiCrenelCrown;
 		case "Concordia: Banner":
-			return <GiTatteredBanner />;
+			return GiTatteredBanner;
 		case "Reliquary":
-			return <GiIncense />;
+			return GiIncense;
 		case "Concordia: Icon":
 		case "Special":
-			return <GiPotionBall />;
+			return GiPotionBall;
 		default:
-			return <></>;
+			return undefined;
 	}
 }
 
@@ -165,6 +163,10 @@ const genTabContent = (params: {
 									)
 									.map((choice) => {
 										const item = choice.value;
+										const ArtisanIcon =
+											label === "Artisan Crafts" && chipIcons
+												? chipIcon(item.type as CraftType)
+												: undefined;
 										return (
 											<Chip
 												onClick={() => toggleFunction(item.name)}
@@ -181,8 +183,9 @@ const genTabContent = (params: {
 												}
 												key={item.name}
 											>
-												{label === "Artisan Crafts" &&
-													chipIcon(item.type as CraftType)}
+												{!!ArtisanIcon && (
+													<ArtisanIcon size={CHIP_ICON_SIZE} />
+												)}
 												{label === "Mastered Ceremonies" &&
 													item.alignment === true && <GiMoon />}
 												{item.name}
@@ -305,7 +308,7 @@ export function OptionsPage() {
 			<AccordionSection title="Investment Type" link="Investments" align="left">
 				{choices.investments.map((choice) => {
 					const item = choice.value;
-					const icon = investmentIcon(item.name);
+					const InvestmentIcon = investmentIcon(item.name);
 
 					return (
 						<Chip
@@ -317,7 +320,7 @@ export function OptionsPage() {
 							}
 							key={item.name}
 						>
-							{icon}
+							{InvestmentIcon ? <InvestmentIcon size={CHIP_ICON_SIZE} /> : null}
 							{item.name}
 						</Chip>
 					);

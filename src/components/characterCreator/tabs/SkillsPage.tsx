@@ -10,6 +10,7 @@ import { SectionDivider, SectionWrapper } from "../../creator/SectionDivider/Sec
 import type { RuleChoice } from "@/utils/form-rules";
 import { cn } from "@/lib/utils";
 import { parseRankedName } from "@/utils/data-helper";
+import { CHIP_ICON_SIZE } from "@/styles/Global";
 
 function SkillItem({
 	skill,
@@ -26,6 +27,7 @@ function SkillItem({
 	shadow?: boolean;
 	onClick?: () => void;
 }) {
+	const showSkillIcon = true;
 	return (
 		<Chip
 			selected={selected}
@@ -36,6 +38,7 @@ function SkillItem({
 			onClick={onClick}
 		>
 			<ChipSkillWrapper>{skill.cost}</ChipSkillWrapper>
+			{skill.icon && showSkillIcon ? <skill.icon size={CHIP_ICON_SIZE} /> : null}
 			<div>{skill.name}</div>
 		</Chip>
 	);

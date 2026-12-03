@@ -35,7 +35,7 @@ export function Chip({
 
 	// Tailwind classes
 	const baseClasses =
-		"flex justify-center items-center gap-1 font-sans border border-solid cursor-pointer py-1 px-2 text-[0.92em] transition-colors duration-200";
+		"flex justify-center items-center gap-1 font-sans border border-solid cursor-pointer  transition-colors duration-200";
 	const radius = skillstyle ? "rounded-l-[20px] rounded-r-[8px]" : "rounded-lg";
 	const shadowClass = shadow ? "shadow-md" : "";
 	const bg = selected ? "bg-primary" : "bg-card";
@@ -47,7 +47,7 @@ export function Chip({
 	}`;
 
 	// Responsive classes
-	const responsive = "sm:px-1 sm:py-0.5";
+	const responsive = "px-2.5 sm:px-1 py-1.5 sm:py-1 text-[0.92em]";
 
 	return (
 		<button
