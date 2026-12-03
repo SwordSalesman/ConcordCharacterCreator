@@ -152,7 +152,10 @@ const tabs = [
 export default function SkillsPage() {
 	const { toggleItem, remaining, maximum, choices, form } = useFormContext();
 	const selectedSkills = useMemo(
-		() => choices.skills.filter((choice) => choice.selected),
+		() =>
+			choices.skills
+				.filter((choice) => choice.selected)
+				.sort((a, b) => a.value.name.localeCompare(b.value.name)),
 		[choices.skills],
 	);
 

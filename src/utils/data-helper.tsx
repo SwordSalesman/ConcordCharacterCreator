@@ -27,10 +27,13 @@ export function getRankedSummaryFromArray(a: string[]): string | undefined {
 	return [...new Set(a)]
 		.filter((item) => {
 			const { name, rank } = parseRankedName(item);
-			return !rank || !a.some((other) => {
-				const parsed = parseRankedName(other);
-				return parsed.name === name && parsed.rank !== undefined && parsed.rank > rank;
-			});
+			return (
+				!rank ||
+				!a.some((other) => {
+					const parsed = parseRankedName(other);
+					return parsed.name === name && parsed.rank !== undefined && parsed.rank > rank;
+				})
+			);
 		})
 		.join(", ");
 }
@@ -124,6 +127,7 @@ export function getSkillData(skill: string): Skill | undefined {
 		costExtra: baseSkill.costExtra,
 		prereq: formatRankedName(name, (rank || 1) - 1),
 		exclusion: baseSkill.exclusion,
+		icon: baseSkill.icon,
 	};
 }
 
@@ -147,6 +151,7 @@ export function getNextSkill(skill: Skill): Skill {
 		costExtra: skill.costExtra,
 		prereq: skill.name,
 		exclusion: skill.exclusion ? skill.exclusion : null,
+		icon: skill.icon,
 	};
 }
 

@@ -195,27 +195,6 @@ export function BackgroundPage() {
 			),
 		},
 		{
-			label: "Objectives",
-			content: (
-				<div className="flex flex-col gap-2 w-full my-4">
-					<TextArea
-						value={icGoals}
-						onChange={(e) => setField("icGoals", e.target.value)}
-						label="In Character Goals"
-						placeholder={`${TEXT_AREA_LIMIT} character limit`}
-						style={{ minHeight: "3em" }}
-					/>
-					<TextArea
-						value={oocGoals}
-						onChange={(e) => setField("oocGoals", e.target.value)}
-						label="Out of Character Goals"
-						placeholder={`${TEXT_AREA_LIMIT} character limit`}
-						style={{ minHeight: "3em" }}
-					/>
-				</div>
-			),
-		},
-		{
 			label: "Backstory",
 			content: (
 				<div className="flex flex-col gap-2 w-full my-4">
@@ -230,6 +209,27 @@ export function BackgroundPage() {
 						value={invDetails}
 						onChange={(e) => setField("invDetails", e.target.value)}
 						label="Investment Description"
+						placeholder={`${TEXT_AREA_LIMIT} character limit`}
+						style={{ minHeight: "3em" }}
+					/>
+				</div>
+			),
+		},
+		{
+			label: "Objectives",
+			content: (
+				<div className="flex flex-col gap-2 w-full my-4">
+					<TextArea
+						value={icGoals}
+						onChange={(e) => setField("icGoals", e.target.value)}
+						label="In Character Goals"
+						placeholder={`${TEXT_AREA_LIMIT} character limit`}
+						style={{ minHeight: "3em" }}
+					/>
+					<TextArea
+						value={oocGoals}
+						onChange={(e) => setField("oocGoals", e.target.value)}
+						label="Out of Character Goals"
 						placeholder={`${TEXT_AREA_LIMIT} character limit`}
 						style={{ minHeight: "3em" }}
 					/>
