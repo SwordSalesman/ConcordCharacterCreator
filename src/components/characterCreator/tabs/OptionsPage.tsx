@@ -44,6 +44,7 @@ import { CHIP_ICON_SIZE, gridMirrorStyle } from "@/styles/Global";
 import { useState } from "react";
 import { Modal } from "@/components/common/Modal/Modal";
 import { Remaining, RuleChoice } from "@/context/formContext";
+import { Warning } from "@/components/common/Warning";
 
 interface OptionItem {
 	name: string;
@@ -269,7 +270,7 @@ export function OptionsPage() {
 	const showSpells = choices.spells.length > 0;
 	const showCrafts = choices.crafts.length > 0;
 	const showPotions = choices.potions.length > 0;
-	const showCeremonies = choices.ceremonies.length > 0;
+	const showCeremonies = maximum.ceremonies > 0;
 
 	const [showInvTierWarning, setShowInvTierWarning] = useState(false);
 	const [showInvestmentDestroyedModal, setShowInvestmentDestroyedModal] = useState(false);
@@ -546,17 +547,6 @@ export function OptionsPage() {
 			}),
 		);
 	}
-	if (showCeremonies) {
-		renderedTabs.push(
-			genTabContent({
-				label: "Mastered Ceremonies",
-				link: "Ceremonies_Overview",
-				allItems: choices.ceremonies,
-				toggleFunction: (i: string) => toggleItem("ceremonies", i),
-				subSectionTitle: "sphere",
-			}),
-		);
-	}
 
 	function remainingSelectionText({
 		field,
@@ -663,23 +653,18 @@ export function OptionsPage() {
 							<SectionWrapper>{renderedPotions}</SectionWrapper>
 						</div>
 					)}
-					{showCeremonies && (
-						<div>
-							<SectionDivider>
-								Mastered Ceremonies
-								{remainingSelectionText({ field: "ceremonies", warning: false })}
-							</SectionDivider>
-							<p className="opacity-70 italic pb-2">
-								You may leave your mastered ceremonies unselected (you can master
-								them during Summit).
-							</p>
-							<SectionWrapper>{renderedCeremonies}</SectionWrapper>
-						</div>
-					)}
 				</div>
 			</ContentPane>
 			<ContentPane className="flex-5">
 				<Accordion items={renderedTabs}></Accordion>
+				{showCeremonies && (
+					<div className="mt-3 p-2 border-t">
+						<Warning variant="warning">
+							Selecting your Mastered Ceremonies is now managed by the Church Team
+							during Summit.
+						</Warning>
+					</div>
+				)}
 			</ContentPane>
 		</div>
 	);

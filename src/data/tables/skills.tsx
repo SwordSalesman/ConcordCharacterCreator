@@ -126,7 +126,7 @@ export const skills: Skill[] = [
 	{
 		name: "Magus",
 		tree: "Magic",
-		cost: 4,
+		cost: 3,
 		icon: GiMagicPalm,
 	},
 	{

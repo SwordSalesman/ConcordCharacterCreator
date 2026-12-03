@@ -1,4 +1,4 @@
-import { Ceremony, ceremonies } from "@/data/tables/ceremonies";
+import { Ceremony } from "@/data/tables/ceremonies";
 import { Craft, crafts } from "@/data/tables/crafts";
 import { Investment, investments, MAX_INVESTMENT_TIER } from "@/data/tables/investments";
 import { Potion, potions } from "@/data/tables/potions";
@@ -84,11 +84,12 @@ function calculateMaxCrafts(skills: string[]): number {
 	);
 }
 
-// 📖 Ceremony capacity is 2 per Divine Lore tier plus 2 per Extra Ceremony tier; ceremonies remain optional.
+// 📖 OLD: Ceremony capacity is 1 per rank of Divine Invoker + 1 per rank of Additional Mastery
+// 📖 NOW: Ceremonies are OFF !!! We don't track this anymore via the character creator, so hard limit to 0
 function calculateMaxCeremonies(skills: string[]): number {
 	return (
-		skills.filter((skill) => skill.startsWith("Divine Lore")).length * 2 +
-		skills.filter((skill) => skill.startsWith("Extra Ceremony")).length * 2
+		skills.filter((skill) => skill.startsWith("Divine Invoker")).length * 1 +
+		skills.filter((skill) => skill.startsWith("Additional Mastery")).length * 1
 	);
 }
 
@@ -290,14 +291,6 @@ function potionEligibility(potion: Potion, state: FormState): Eligibility {
 	return ineligible(`Available only to ${restrictions.join(" or ")}`);
 }
 
-// 📖 Ceremony choices are limited to spheres covered by the hero's Divine Lore skills.
-function ceremonyEligibility(ceremony: Ceremony, state: FormState): Eligibility {
-	const knowsSphere = state.skills.some((skill) =>
-		skill.startsWith(`Divine Lore ${ceremony.sphere}`),
-	);
-	return knowsSphere ? eligible : ineligible(`Requires Divine Lore ${ceremony.sphere}`);
-}
-
 // 📖 Prunes invalid skill dependencies, then removes latest-added skills beyond the 10-XP overspend floor.
 function normalizeSkills(state: FormState): string[] {
 	let selected = [...new Set(state.skills)];
@@ -440,13 +433,14 @@ function normalizeOptions(state: FormState): FormState {
 	}
 	selectedPotions = [...new Set(selectedPotions)].slice(0, allowances.potions);
 
-	// 📖 A hero may keep only ceremonies in spheres covered by their Divine Lore skills.
-	const selectedCeremonies = normalized.ceremonies
-		.filter((name) => {
-			const ceremony = ceremonies.find((item) => item.name === name);
-			return !!ceremony && ceremonyEligibility(ceremony, normalized).eligible;
-		})
-		.slice(0, allowances.ceremonies);
+	// 📖 Ceremonies are removed
+	const selectedCeremonies: string[] = [];
+	// normalized.ceremonies
+	// .filter((name) => {
+	// 	const ceremony = ceremonies.find((item) => item.name === name);
+	// 	return !!ceremony && ceremonyEligibility(ceremony, normalized).eligible;
+	// })
+	// .slice(0, allowances.ceremonies);
 
 	// 📖 A starting item must be a selected Journeyman craft and the hero must have Artisan.
 	const startingItemCraft = crafts.find((item) => item.name === normalized.startingItem);
@@ -705,16 +699,6 @@ function potionChoices(state: FormState): RuleChoice<Potion>[] {
 	});
 }
 
-function ceremonyChoices(state: FormState): RuleChoice<Ceremony>[] {
-	return choiceForList({
-		items: ceremonies.filter((item) => ceremonyEligibility(item, state).eligible),
-		selectedNames: state.ceremonies,
-		maximum: calculateAllowances(state).maximum.ceremonies,
-		nameOf: (item) => item.name,
-		eligibilityOf: (item) => ceremonyEligibility(item, state),
-	});
-}
-
 // Collects the independently derived candidate lists for the UI and reducer.
 export function getHeroChoices(state: FormState): HeroChoices {
 	return {
@@ -728,7 +712,7 @@ export function getHeroChoices(state: FormState): HeroChoices {
 		crafts: craftChoices(state),
 		startingItems: startingItemChoices(state),
 		potions: potionChoices(state),
-		ceremonies: ceremonyChoices(state),
+		ceremonies: [],
 	};
 }
 
