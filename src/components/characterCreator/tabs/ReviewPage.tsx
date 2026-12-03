@@ -31,7 +31,14 @@ export function ReviewPage() {
 	const xpWarningText = xpWarning(remaining.xp);
 	const bandWarningText = bandWarning({ warband, realm, bands });
 	const investmentRegionWarningText =
-		form.invRegion && form.realm ? investmentRegionWarning(realm, form.invRegion) : undefined;
+		form.invRegion && form.realm
+			? investmentRegionWarning({
+					realm,
+					invRegion: form.invRegion,
+					investment: form.investment,
+					invTerritory: form.invTerritory,
+				})
+			: undefined;
 
 	const requiredFields = [];
 	if (!validName) requiredFields.push("Hero Name");

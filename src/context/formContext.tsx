@@ -177,7 +177,6 @@ interface FormContextInterface {
 		warning: string;
 		emptyMessage: string;
 	};
-	investmentRegionWarning: string;
 	validateForm: () => {
 		valid: boolean;
 		validRealm: boolean;
@@ -243,7 +242,6 @@ export const FormContext = createContext<FormContextInterface>({
 		warning: "",
 		emptyMessage: "",
 	},
-	investmentRegionWarning: "",
 	validateForm: () => ({
 		valid: false,
 		validRealm: false,
@@ -315,15 +313,6 @@ export default function FormContextProvider({ children }: { children: React.Reac
 				: "Select your Investment, as well as any other options you may need.",
 		};
 	}, [formState, remaining.invOption]);
-	const investmentRegionWarning = useMemo(() => {
-		if (!formState.realm || !formState.invRegion) return "";
-		const regionRealm = choices.regions.find(
-			(choice) => choice.value.name === formState.invRegion,
-		)?.value.realm;
-		return regionRealm !== formState.realm
-			? "Your investment is in a region not held by your Realm, so it will function at half capacity."
-			: "";
-	}, [choices.regions, formState.invRegion, formState.realm]);
 
 	// Expands ranked skills and migrates legacy diversification only at the persistence boundary.
 	function setFormFromSummaryData(summaryForm: FormStateSummary) {
@@ -442,7 +431,6 @@ export default function FormContextProvider({ children }: { children: React.Reac
 		choices,
 		investmentTier,
 		investmentStatus,
-		investmentRegionWarning,
 		validateForm,
 		getFormSummary,
 	};

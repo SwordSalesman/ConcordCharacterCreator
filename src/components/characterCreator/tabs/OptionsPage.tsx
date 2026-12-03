@@ -45,6 +45,7 @@ import { useState } from "react";
 import { Modal } from "@/components/common/Modal/Modal";
 import { Remaining, RuleChoice } from "@/context/formContext";
 import { Warning } from "@/components/common/Warning";
+import { investmentRegionWarning } from "@/utils/validity-helper";
 
 interface OptionItem {
 	name: string;
@@ -263,9 +264,17 @@ export function OptionsPage() {
 		choices,
 		investmentTier,
 		investmentStatus,
-		investmentRegionWarning,
 	} = useFormContext();
 	const { invTier } = form;
+	const regionWarning =
+		form.realm && form.invRegion
+			? investmentRegionWarning({
+					realm: form.realm,
+					invRegion: form.invRegion,
+					investment: form.investment,
+					invTerritory: form.invTerritory,
+				})
+			: "";
 
 	const showSpells = choices.spells.length > 0;
 	const showCrafts = choices.crafts.length > 0;
@@ -422,7 +431,7 @@ export function OptionsPage() {
 			<AccordionSection
 				title="Investment Region"
 				link="Map_of_Esterra"
-				warning={investmentRegionWarning || undefined}
+				warning={regionWarning || undefined}
 				align="left"
 			>
 				{choices.regions.map((choice) => {
