@@ -8,7 +8,6 @@ import { Spell, spells } from "@/data/tables/spells";
 import type { FormState } from "@/context/formContext";
 import {
 	formatRankedName,
-	getNextInvestmentOption,
 	getNextSkill,
 	getSkillData,
 	getSkillsData,
@@ -93,11 +92,11 @@ function calculateMaxCeremonies(skills: string[]): number {
 	);
 }
 
-// 📖 Investments with diversification allow at most one choice per tier above tier 1.
+// 📖 An investment with diversification options (Business, Farm) allows one diversification.
 function calculateMaxDiversifyOptions(state: FormState): number {
-	const hasOptions = !!investments.find((item) => item.name === state.investment)
-		?.diversifyOptions?.length;
-	return hasOptions ? Math.max(0, state.invTier - 1) : 0;
+	return investments.find((item) => item.name === state.investment)?.diversifyOptions?.length
+		? 1
+		: 0;
 }
 
 // 📖 An investment with variants allows one selected variant.
@@ -131,7 +130,7 @@ export function calculateAllowances(state: FormState): Allowances {
 		crafts: maximum.crafts - state.crafts.length,
 		potions: maximum.potions - state.potions.length,
 		invOption: maximum.invOption - (state.invOption ? 1 : 0),
-		diversify: maximum.diversify - state.invDiversify.length,
+		diversify: maximum.diversify - (state.invDiversify ? 1 : 0),
 		startingItem: maximum.startingItem - (state.startingItem ? 1 : 0),
 	};
 	return { maximum, remaining };
@@ -222,23 +221,13 @@ function investmentOptionEligibility(option: { name: string }, state: FormState)
 		: ineligible("This option is not available for the selected investment");
 }
 
-// 📖 Diversification choices must match the investment, progress consecutively, and stay below the investment tier.
+// 📖 A diversification must belong to the selected investment and requires a positive tier.
 function diversifyEligibility(option: { name: string }, state: FormState): Eligibility {
-	if (state.invTier <= 0) return ineligible("Cannot select an option when tier is 0");
-	const { name, rank } = parseRankedName(option.name);
+	if (state.invTier <= 0) return ineligible("Cannot select a diversification when tier is 0");
 	const investment = investments.find((item) => item.name === state.investment);
-	if (
-		rank === undefined ||
-		!investment?.diversifyOptions?.some((item) => item.name === name) ||
-		rank <= 0 ||
-		rank >= state.invTier
-	) {
-		return ineligible("This diversification is not available at the current investment tier");
-	}
-	if (rank > 1 && !state.invDiversify.includes(formatRankedName(name, rank - 1))) {
-		return ineligible("Choose the previous diversification tier first");
-	}
-	return eligible;
+	return investment?.diversifyOptions?.some((item) => item.name === option.name)
+		? eligible
+		: ineligible("This diversification is not available for the selected investment");
 }
 
 // 📖 Regions require a positive tier, and Naval investments may use only coastal regions.
@@ -321,8 +310,7 @@ function normalizeInvestment(state: FormState): FormState {
 	let invTier = Number.isFinite(state.invTier) ? Math.trunc(state.invTier) : 1;
 	invTier = state.gamesPlayed === 0 ? 1 : Math.max(0, Math.min(MAX_INVESTMENT_TIER, invTier));
 
-	let { investment, invOption, invRegion, invTerritory } = state;
-	let invDiversify = [...new Set(state.invDiversify)];
+	let { investment, invOption, invDiversify, invRegion, invTerritory } = state;
 	if (invTier === 0) {
 		return {
 			...state,
@@ -331,7 +319,7 @@ function normalizeInvestment(state: FormState): FormState {
 			invOption: undefined,
 			invRegion: undefined,
 			invTerritory: undefined,
-			invDiversify: [],
+			invDiversify: undefined,
 		};
 	}
 
@@ -352,34 +340,10 @@ function normalizeInvestment(state: FormState): FormState {
 		investment = undefined;
 	}
 
-	const diversifyNames = investmentData?.diversifyOptions?.map((item) => item.name) ?? [];
-	const validDiversify = invDiversify.filter((selection) => {
-		const { name, rank } = parseRankedName(selection);
-		return rank !== undefined && diversifyNames.includes(name) && rank > 0 && rank < invTier;
-	});
-	const byBase = new Map<string, number[]>();
-	for (const selection of validDiversify) {
-		const { name, rank } = parseRankedName(selection);
-		if (rank === undefined) continue;
-		const ranks = byBase.get(name) ?? [];
-		ranks.push(rank);
-		byBase.set(name, ranks);
-	}
-	invDiversify = validDiversify.filter((selection) => {
-		const { name, rank } = parseRankedName(selection);
-		const ranks = byBase.get(name) ?? [];
-		ranks.sort((a, b) => a - b);
-		let highestConsecutiveRank = 0;
-		for (let index = 0; index < ranks.length; index++) {
-			if (ranks[index] !== index + 1) break;
-			highestConsecutiveRank = ranks[index];
-		}
-		return rank !== undefined && rank <= highestConsecutiveRank;
-	});
-	invDiversify = invDiversify.slice(
-		0,
-		calculateMaxDiversifyOptions({ ...state, invTier, investment }),
-	);
+	const availableDiversifications = investment
+		? (investmentData?.diversifyOptions?.map((item) => item.name) ?? [])
+		: [];
+	if (invDiversify && !availableDiversifications.includes(invDiversify)) invDiversify = undefined;
 
 	const maxVariants = investmentData?.options?.length ? 1 : 0;
 	if (!maxVariants) invOption = undefined;
@@ -483,7 +447,7 @@ export function applyFieldSideEffects(state: FormState, field: keyof FormState):
 	}
 	if (field === "investment") {
 		nextState.invOption = undefined;
-		nextState.invDiversify = [];
+		nextState.invDiversify = undefined;
 	}
 	if (field === "invRegion") nextState.invTerritory = undefined;
 	if (
@@ -597,29 +561,11 @@ function investmentOptionChoices(state: FormState): RuleChoice<{ name: string }>
 	});
 }
 
-function diversifyCandidates(state: FormState): { name: string }[] {
-	const investment = investments.find((item) => item.name === state.investment);
-	const firstRanks =
-		state.invTier > 1
-			? (investment?.diversifyOptions ?? []).map((item) => ({
-					name: formatRankedName(item.name, 1),
-				}))
-			: [];
-	const nextRanks = state.invDiversify
-		.map((name) => ({ name: getNextInvestmentOption(name) }))
-		.filter(
-			(item, index, all) =>
-				all.findIndex((candidate) => candidate.name === item.name) === index,
-		);
-	return [...firstRanks, ...nextRanks].filter(
-		(item) => diversifyEligibility(item, state).eligible,
-	);
-}
-
 function diversifyChoices(state: FormState): RuleChoice<{ name: string }>[] {
+	const investment = investments.find((item) => item.name === state.investment);
 	return choiceForList({
-		items: diversifyCandidates(state),
-		selectedNames: state.invDiversify,
+		items: investment?.diversifyOptions ?? [],
+		selectedNames: state.invDiversify ? [state.invDiversify] : [],
 		maximum: calculateAllowances(state).maximum.diversify,
 		nameOf: (item) => item.name,
 		eligibilityOf: (item) => diversifyEligibility(item, state),

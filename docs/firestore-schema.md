@@ -29,12 +29,14 @@ A player's hero submission, one per player. Flat **summary format**: list fields
 | `investment`, `invTier`, `invOption`, `invDiversify`, `invRegion`, `invTerritory`, `invDetails` | string / number | Investment choices |
 | `changes`                                        | string \| null   | Change summary on resubmission. Cleared by `submitApproval` |
 
-`skills` and `invDiversify` store only the highest selected rank per name. For
-example, diversification selections `Bloodglass (1), Bloodglass (2), Essencite (1)`
-save as `Bloodglass (2), Essencite (1)`. Loading expands diversification from rank 1
-and skills from their defined base rank. Existing uncompressed diversification
-strings are also supported. Live form arrays remain expanded for capacity checks
+`skills` stores only the highest selected rank per name, and loading expands skills
+from their defined base rank. Live form arrays remain expanded for capacity checks
 and prerequisite removal; ordinary list fields are not rank-compressed.
+
+`invDiversify` is a single resource name (for example `Bloodglass`), available only to
+Business and Farm investments. Older records stored ranked tiers across several resources
+(`Bloodglass (2), Essencite (1)`); loading keeps the first resource without its rank, and
+the next save writes the single value.
 
 ## `approvals/{uid}`
 

@@ -4,7 +4,6 @@ import {
 	getArrayFromSummary,
 	getDiversificationFromSummary,
 	getRankedSummaryFromArray,
-	getNextInvestmentOption,
 	getSkillData,
 	getSkillSummaryFromArray,
 	getSkillsFromSummary,
@@ -23,25 +22,21 @@ describe("ranked names", () => {
 		expect(parseRankedName(input)).toEqual(expected);
 	});
 
-	it("formats and increments investment ranks", () => {
-		expect(formatRankedName("Bloodglass", 2)).toBe("Bloodglass (2)");
-		expect(getNextInvestmentOption("Bloodglass")).toBe("Bloodglass (2)");
-		expect(getNextInvestmentOption("Bloodglass (2)")).toBe("Bloodglass (3)");
+	it("formats ranked names", () => {
+		expect(formatRankedName("Juggernaut", 2)).toBe("Juggernaut (2)");
 	});
 });
 
 describe("summary conversion", () => {
-	it("compresses diversification tiers and expands them on load", () => {
-		const selections = ["Bloodglass (1)", "Bloodglass (2)", "Essencite (1)"];
-		const summary = getRankedSummaryFromArray(selections);
-		expect(summary).toBe("Bloodglass (2), Essencite (1)");
-		expect(getDiversificationFromSummary(summary!)).toEqual(selections);
+	it("loads a single diversification as-is", () => {
+		expect(getDiversificationFromSummary("Bloodglass")).toBe("Bloodglass");
 	});
 
-	it("loads existing uncompressed and mixed diversification summaries without duplicates", () => {
+	it("migrates legacy tiered diversification summaries to the first resource without rank", () => {
+		expect(getDiversificationFromSummary("Bloodglass (2)")).toBe("Bloodglass");
 		expect(getDiversificationFromSummary(
 			"Bloodglass (1), Bloodglass (2), Essencite (2)",
-		)).toEqual(["Bloodglass (1)", "Bloodglass (2)", "Essencite (1)", "Essencite (2)"]);
+		)).toBe("Bloodglass");
 	});
 
 	it("compresses to the highest rank regardless of input order", () => {
@@ -55,28 +50,12 @@ describe("summary conversion", () => {
 		expect(getArrayFromSummary(getSummaryFromArray(selections)!)).toEqual(selections);
 	});
 
-	it("does not expand unknown names or invalid diversification ranks", () => {
-		expect(getDiversificationFromSummary(
-			"Unknown (3), Bloodglass (0), Bloodglass (10), Bloodglass (9007199254740991)",
-		)).toEqual([
-			"Unknown (3)", "Bloodglass (0)", "Bloodglass (10)", "Bloodglass (9007199254740991)",
-		]);
-	});
-
-	it("expands the highest supported diversification rank", () => {
-		expect(getDiversificationFromSummary("Bloodglass (9)")).toEqual([
-			"Bloodglass (1)", "Bloodglass (2)", "Bloodglass (3)",
-			"Bloodglass (4)", "Bloodglass (5)", "Bloodglass (6)",
-			"Bloodglass (7)", "Bloodglass (8)", "Bloodglass (9)",
-		]);
-	});
-
 	it("round-trips empty selections", () => {
 		expect(getSummaryFromArray([])).toBe("");
 		expect(getArrayFromSummary("")).toEqual([]);
 		expect(getSkillsFromSummary("")).toEqual([]);
 		expect(getRankedSummaryFromArray([])).toBe("");
-		expect(getDiversificationFromSummary("")).toEqual([]);
+		expect(getDiversificationFromSummary("")).toBeUndefined();
 	});
 
 	it("compresses skill tiers and expands them again from their actual base rank", () => {

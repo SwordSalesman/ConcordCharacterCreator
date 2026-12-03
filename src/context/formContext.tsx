@@ -34,7 +34,7 @@ export interface FormState {
 	investment?: string;
 	invTier: number;
 	invOption?: string;
-	invDiversify: string[];
+	invDiversify?: string;
 	invRegion?: string;
 	invTerritory?: string;
 	skills: string[];
@@ -80,6 +80,7 @@ type ArrayField = Exclude<
 type ChoiceField =
 	| "investment"
 	| "invOption"
+	| "invDiversify"
 	| "invRegion"
 	| "invTerritory"
 	| "startingItem"
@@ -107,7 +108,6 @@ type FormAction =
 const initialState: FormState = {
 	gamesPlayed: 0,
 	invTier: 1,
-	invDiversify: [],
 	skills: [],
 	spells: [],
 	crafts: [],
@@ -325,7 +325,7 @@ export default function FormContextProvider({ children }: { children: React.Reac
 			: "";
 	}, [choices.regions, formState.invRegion, formState.realm]);
 
-	// Expands ranked skills and diversification only at the persistence boundary.
+	// Expands ranked skills and migrates legacy diversification only at the persistence boundary.
 	function setFormFromSummaryData(summaryForm: FormStateSummary) {
 		const payload: Partial<FormState> = {};
 		Object.keys(summaryForm).forEach((keyString) => {
@@ -383,7 +383,7 @@ export default function FormContextProvider({ children }: { children: React.Reac
 			const value = formState[key];
 			if (Array.isArray(value)) {
 				(summaryForm as Record<string, unknown>)[key] =
-					key === "skills" || key === "invDiversify"
+					key === "skills"
 						? getRankedSummaryFromArray(value)
 						: (getSummaryFromArray(value) ?? "");
 			} else {

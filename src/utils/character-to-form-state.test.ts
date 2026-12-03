@@ -16,11 +16,11 @@ describe("characterToFormState", () => {
 		expect(characterToFormState(character)).toMatchObject({
 			gamesPlayed: 0, invTier: 1, heroName: "Test Hero",
 			skills: [], spells: [], crafts: [], potions: [], ceremonies: [],
-			invDiversify: [], changes: [],
+			invDiversify: undefined, changes: [],
 		});
 	});
 
-	it("expands compressed skills and diversification tiers", () => {
+	it("expands compressed skills and migrates legacy diversification tiers", () => {
 		const state = characterToFormState({
 			...character,
 			skills: "Magus, Additional Mana (2)",
@@ -32,7 +32,7 @@ describe("characterToFormState", () => {
 		});
 		expect(state).toMatchObject({
 			skills: ["Magus", "Additional Mana (1)", "Additional Mana (2)"],
-			invDiversify: ["Bloodglass (1)", "Bloodglass (2)"],
+			invDiversify: "Bloodglass",
 			spells: ["Channel Waystone", "Heal"],
 			crafts: ["Artisans Oil", "Battleplate"],
 			potions: ["Leechbane (Ironblood Tonic)"],

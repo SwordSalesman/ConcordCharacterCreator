@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FormState } from "@/context/formContext";
-import { getDiversificationFromSummary, getRankedSummaryFromArray } from "@/utils/data-helper";
+import { getDiversificationFromSummary } from "@/utils/data-helper";
 import {
 	applyFieldSideEffects,
 	calculateAllowances,
@@ -14,7 +14,6 @@ function form(overrides: Partial<FormState> = {}): FormState {
 	return {
 		gamesPlayed: 0,
 		invTier: 1,
-		invDiversify: [],
 		skills: [],
 		spells: [],
 		crafts: [],
@@ -85,7 +84,7 @@ describe("allowances", () => {
 		})).toEqual([]);
 	});
 
-	it("allows one investment variant and one diversification per tier above the first", () => {
+	it("allows one investment variant and one diversification", () => {
 		expect(calculateAllowances(form({
 			investment: "Mine", invOption: "Bloodglass",
 		}))).toMatchObject({
@@ -93,12 +92,12 @@ describe("allowances", () => {
 			remaining: { invOption: 0 },
 		});
 		expect(calculateAllowances(form({
-			investment: "Business", invTier: 4,
-			invDiversify: ["Bloodglass (1)", "Bloodglass (2)"],
+			investment: "Business", invTier: 4, invDiversify: "Bloodglass",
 		}))).toMatchObject({
-			maximum: { invOption: 0, diversify: 3 },
-			remaining: { diversify: 1 },
+			maximum: { invOption: 0, diversify: 1 },
+			remaining: { diversify: 0 },
 		});
+		expect(calculateAllowances(form({ investment: "Mine" })).maximum.diversify).toBe(0);
 	});
 });
 
@@ -271,33 +270,20 @@ describe("skill-gated options", () => {
 });
 
 describe("investment rules", () => {
-	it("round-trips compressed diversification through load, normalization and save", () => {
+	it("migrates a legacy tiered diversification to its first resource on load", () => {
 		const state = normalizeFormState(form({
 			gamesPlayed: 1, investment: "Business", invTier: 4,
 			invDiversify: getDiversificationFromSummary("Bloodglass (2), Essencite (1)"),
 		}));
-		expect(state.invDiversify).toEqual(["Bloodglass (1)", "Bloodglass (2)", "Essencite (1)"]);
+		expect(state.invDiversify).toBe("Bloodglass");
 		expect(calculateAllowances(state).remaining.diversify).toBe(0);
-		expect(getRankedSummaryFromArray(state.invDiversify)).toBe("Bloodglass (2), Essencite (1)");
 	});
 
-	it("does not restore removed prerequisites during live normalization", () => {
-		const state = normalizeFormState(form({
-			gamesPlayed: 1, investment: "Business", invTier: 4,
-			invDiversify: getDiversificationFromSummary("Bloodglass (3)")
-				.filter((name) => name !== "Bloodglass (2)"),
-		}));
-		expect(state.invDiversify).toEqual(["Bloodglass (1)"]);
-		expect(getRankedSummaryFromArray(state.invDiversify)).toBe("Bloodglass (1)");
-	});
-
-	it("trims loaded diversification when the investment tier is reduced", () => {
+	it("keeps the diversification when the investment tier changes", () => {
 		const state = applyFieldSideEffects(form({
-			gamesPlayed: 1, investment: "Business", invTier: 2,
-			invDiversify: getDiversificationFromSummary("Bloodglass (3)"),
+			gamesPlayed: 1, investment: "Business", invTier: 1, invDiversify: "Bloodglass",
 		}), "invTier");
-		expect(state.invDiversify).toEqual(["Bloodglass (1)"]);
-		expect(calculateAllowances(state).remaining.diversify).toBe(0);
+		expect(state.invDiversify).toBe("Bloodglass");
 	});
 
 	it.each([
@@ -316,11 +302,11 @@ describe("investment rules", () => {
 	it("clears all dependent fields when an investment is destroyed", () => {
 		const state = normalizeFormState(form({
 			gamesPlayed: 1, invTier: 0, investment: "Business", invOption: "Bloodglass",
-			invRegion: "Mukarrem", invTerritory: "The Salt Road", invDiversify: ["Bloodglass (1)"],
+			invRegion: "Mukarrem", invTerritory: "The Salt Road", invDiversify: "Bloodglass",
 		}));
 		expect(state).toMatchObject({
 			investment: undefined, invOption: undefined, invRegion: undefined,
-			invTerritory: undefined, invDiversify: [],
+			invTerritory: undefined, invDiversify: undefined,
 		});
 		expect(getChoiceForField(state, "investment", "Business"))
 			.toMatchObject({ canSelect: false });
@@ -350,28 +336,26 @@ describe("investment rules", () => {
 		}))).toMatchObject({ invOption: "Bloodglass", invTerritory: "The Salt Road" });
 	});
 
-	it("keeps consecutive diversification tiers and prunes gaps, duplicates and foreign resources", () => {
-		const state = normalizeFormState(form({
-			gamesPlayed: 1, investment: "Business", invTier: 4,
-			invDiversify: [
-				"Bloodglass (1)", "Bloodglass (2)", "Bloodglass (2)",
-				"Forgesteel (2)", "Hartwood (1)", "Essencite (4)",
-			],
-		}));
-		expect(state.invDiversify).toEqual(["Bloodglass (1)", "Bloodglass (2)"]);
-		expect(getChoiceForField(state, "invDiversify", "Bloodglass (3)"))
+	it("offers one diversification from the investment's resources at any positive tier", () => {
+		const state = form({ investment: "Business" });
+		expect(getHeroChoices(state).diversifyOptions.map((choice) => choice.value.name))
+			.toEqual(["Forgesteel", "Sun's Iron", "Bloodglass", "Essencite"]);
+		expect(getChoiceForField(state, "invDiversify", "Bloodglass"))
 			.toMatchObject({ canSelect: true });
-		expect(getChoiceForField(state, "invDiversify", "Bloodglass (4)")).toBeUndefined();
+		expect(getHeroChoices(form({ investment: "Mine" })).diversifyOptions).toEqual([]);
+
+		const chosen = { ...state, invDiversify: "Bloodglass" };
+		expect(getChoiceForField(chosen, "invDiversify", "Essencite"))
+			.toMatchObject({ canSelect: false });
 	});
 
-	it("caps diversification across different resources at tier minus one", () => {
-		const state = normalizeFormState(form({
-			gamesPlayed: 1, investment: "Business", invTier: 3,
-			invDiversify: ["Bloodglass (1)", "Forgesteel (1)", "Essencite (1)"],
-		}));
-		expect(state.invDiversify).toEqual(["Bloodglass (1)", "Forgesteel (1)"]);
-		expect(getChoiceForField(state, "invDiversify", "Essencite (1)"))
-			.toMatchObject({ canSelect: false });
+	it("removes a diversification that does not belong to the investment", () => {
+		expect(normalizeFormState(form({ investment: "Business", invDiversify: "Hartwood" })))
+			.toMatchObject({ invDiversify: undefined });
+		expect(normalizeFormState(form({ investment: "Farm", invDiversify: "Hartwood" })))
+			.toMatchObject({ invDiversify: "Hartwood" });
+		expect(normalizeFormState(form({ investment: "Mine", invDiversify: "Bloodglass" })))
+			.toMatchObject({ invDiversify: undefined });
 	});
 });
 
@@ -384,8 +368,11 @@ describe("form field side effects", () => {
 
 	it("clears variant and diversification on investment change", () => {
 		expect(applyFieldSideEffects(form({
-			investment: "Mine", invOption: "Bloodglass", invDiversify: ["Bloodglass (1)"],
-		}), "investment")).toMatchObject({ invOption: undefined, invDiversify: [] });
+			investment: "Business", invDiversify: "Bloodglass",
+		}), "investment")).toMatchObject({ invDiversify: undefined });
+		expect(applyFieldSideEffects(form({
+			investment: "Mine", invOption: "Bloodglass",
+		}), "investment")).toMatchObject({ invOption: undefined });
 	});
 
 	it("clears the territory on region change even when the territory would still be valid", () => {
@@ -408,8 +395,7 @@ describe("form field side effects", () => {
 		const state = form({
 			gamesPlayed: 1, skills: ["Magus", "Artisan", "Apothecary"],
 			archetype: "Crow Doktor", spells: ["Heal"], crafts: ["Battleplate"],
-			investment: "Business", invTier: 3,
-			invDiversify: ["Bloodglass (1)", "Bloodglass (2)"],
+			investment: "Business", invTier: 3, invDiversify: "Bloodglass",
 		});
 		const before = structuredClone(state);
 		const normalized = normalizeFormState(state);

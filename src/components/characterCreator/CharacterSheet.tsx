@@ -1,10 +1,5 @@
 import { graces } from "@/data/tables/graces";
-import {
-	getRealmData,
-	getRankedSummaryFromArray,
-	getSkillSummaryFromArray,
-	stringToNode,
-} from "@/utils/data-helper";
+import { getRealmData, getSkillSummaryFromArray, stringToNode } from "@/utils/data-helper";
 import { FormState } from "@/context/formContext";
 
 /* The 'simple' version of these components are used for rendering the email content
@@ -43,10 +38,7 @@ function SimpleStyledBorder() {
 	return <></>;
 }
 
-function ReviewItemWrapper({
-	simple,
-	...props
-}: ReviewItemProps & { simple: boolean }) {
+function ReviewItemWrapper({ simple, ...props }: ReviewItemProps & { simple: boolean }) {
 	return (
 		<div className="my-2">
 			{simple ? <SimpleReviewItem {...props} /> : <ReviewItem {...props} />}
@@ -124,7 +116,9 @@ export function CharacterSheet({
 				)}
 			</div>
 			<StyledBorderWrapper simple={simple ?? false} />
-			<ReviewItemWrapper simple={simple ?? false} label="Summits attended">{gamesPlayed}</ReviewItemWrapper>
+			<ReviewItemWrapper simple={simple ?? false} label="Summits attended">
+				{gamesPlayed}
+			</ReviewItemWrapper>
 			{investment && (
 				<ReviewItemWrapper simple={simple ?? false} label="Investment">
 					{`Tier ${invTier} `}
@@ -132,10 +126,10 @@ export function CharacterSheet({
 					{investment ? investment : ""}
 					{invTerritory ? ` in ${invTerritory}` : ""}
 					{invRegion ? `, ${invRegion}` : ""}
-					{invDiversify?.length ? (
+					{invDiversify ? (
 						<>
 							<br />
-							{`Diversifying in ${getRankedSummaryFromArray(invDiversify)}`}
+							{`(Diversifying in ${invDiversify})`}
 						</>
 					) : (
 						""
@@ -148,23 +142,39 @@ export function CharacterSheet({
 				</ReviewItemWrapper>
 			) : null}
 			{(warband || sect) && <StyledBorderWrapper simple={simple ?? false} />}
-			{warband && <ReviewItemWrapper simple={simple ?? false} label="Band">{warband}</ReviewItemWrapper>}
-			{sect && <ReviewItemWrapper simple={simple ?? false} label="Sect">{sect}</ReviewItemWrapper>}
+			{warband && (
+				<ReviewItemWrapper simple={simple ?? false} label="Band">
+					{warband}
+				</ReviewItemWrapper>
+			)}
+			{sect && (
+				<ReviewItemWrapper simple={simple ?? false} label="Sect">
+					{sect}
+				</ReviewItemWrapper>
+			)}
 			<StyledBorderWrapper simple={simple ?? false} />
 			<ReviewItemWrapper simple={simple ?? false} label="Skills">
 				{getSkillSummaryFromArray(skills)}
 			</ReviewItemWrapper>
 			{spells.length > 0 && (
-				<ReviewItemWrapper simple={simple ?? false} label="Spells">{spells.join(delimiter)}</ReviewItemWrapper>
+				<ReviewItemWrapper simple={simple ?? false} label="Spells">
+					{spells.join(delimiter)}
+				</ReviewItemWrapper>
 			)}
 			{crafts.length > 0 && (
-				<ReviewItemWrapper simple={simple ?? false} label="Crafts">{crafts.join(delimiter)}</ReviewItemWrapper>
+				<ReviewItemWrapper simple={simple ?? false} label="Crafts">
+					{crafts.join(delimiter)}
+				</ReviewItemWrapper>
 			)}
 			{startingItem && (
-				<ReviewItemWrapper simple={simple ?? false} label="Starting Item">{startingItem}</ReviewItemWrapper>
+				<ReviewItemWrapper simple={simple ?? false} label="Starting Item">
+					{startingItem}
+				</ReviewItemWrapper>
 			)}
 			{potions.length > 0 && (
-				<ReviewItemWrapper simple={simple ?? false} label="Potions">{potions.join(delimiter)}</ReviewItemWrapper>
+				<ReviewItemWrapper simple={simple ?? false} label="Potions">
+					{potions.join(delimiter)}
+				</ReviewItemWrapper>
 			)}
 			{ceremonies.length > 0 && (
 				<ReviewItemWrapper simple={simple ?? false} label="Ceremonies">

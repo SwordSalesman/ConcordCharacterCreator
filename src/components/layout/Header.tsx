@@ -86,7 +86,7 @@ export function Header({ toggleTheme }: { toggleTheme: () => void }) {
 		if (changes && changes.length > 0) {
 			e.preventDefault();
 			const confirmLeave = window.confirm(
-				"Leave Hero submission? Your changes will be lost.",
+				"Return to home page and leave Hero submission? Your changes will be lost.",
 			);
 			if (confirmLeave) {
 				window.location.href = PATH_HOME;

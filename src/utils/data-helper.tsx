@@ -1,7 +1,6 @@
 import { Skill, skills } from "@/data/tables/skills";
 import { CivilServiceRealm, realms } from "@/data/tables/realms";
 import { regions } from "@/data/tables/regions";
-import { investments, MAX_INVESTMENT_TIER } from "@/data/tables/investments";
 import React, { ReactNode } from "react";
 
 // ########## FORM DATA ##########
@@ -49,19 +48,11 @@ export function getSkillsFromSummary(s: string): string[] {
 	return getArrayFromSummary(s).flatMap(getSkillListFromSummary);
 }
 
-export function getDiversificationFromSummary(s: string): string[] {
-	const expanded = getArrayFromSummary(s).flatMap((selection) => {
-		const { name, rank } = parseRankedName(selection);
-		const known = investments.some((investment) =>
-			investment.diversifyOptions?.some((option) => option.name === name),
-		);
-		// Leave invalid entries for form normalization; never expand unbounded stored ranks.
-		if (!known || rank === undefined || rank < 1 || rank >= MAX_INVESTMENT_TIER) {
-			return [selection];
-		}
-		return Array.from({ length: rank }, (_, index) => formatRankedName(name, index + 1));
-	});
-	return [...new Set(expanded)];
+// Diversification is a single choice. Legacy records stored ranked tiers, possibly across
+// several resources ("Bloodglass (2), Essencite (1)"): keep the first resource, without its rank.
+export function getDiversificationFromSummary(s: string): string | undefined {
+	const [first] = getArrayFromSummary(s);
+	return first ? parseRankedName(first).name : undefined;
 }
 
 export function stringToNode(s: string): ReactNode {
@@ -153,14 +144,6 @@ export function getNextSkill(skill: Skill): Skill {
 		exclusion: skill.exclusion ? skill.exclusion : null,
 		icon: skill.icon,
 	};
-}
-
-// Takes a string and returns an incremented version.
-// "Beastbone" -> "Beastbone (2)"
-// "Beastbone (2)" -> "Beastbone (3)"
-export function getNextInvestmentOption(option: string): string {
-	const { name, rank } = parseRankedName(option);
-	return formatRankedName(name, (rank ?? 1) + 1);
 }
 
 // ########## REALMS ##########
