@@ -198,11 +198,16 @@ function skillEligibility(skill: Skill, state: FormState): Eligibility {
 		: ineligible("Cannot exceed the 10 XP over-spend limit");
 }
 
-// 📖 Investments require a positive tier; Naval investments must be placed in a coastal region.
+// 📖 Investments require a positive tier
+// 📖 Naval investments must be placed in a coastal region.
+// 📖 Congregation investments requires the Priest skill
 function investmentEligibility(investment: Investment, state: FormState): Eligibility {
 	if (state.invTier <= 0) return ineligible("Cannot select an investment when tier is 0");
 	if (investment.name === "Naval" && state.invRegion && regionIsNotCoastal(state.invRegion)) {
 		return ineligible("Naval investments must be in coastal regions");
+	}
+	if (investment.name === "Congregation" && !state.skills.some((skill) => skill === "Priest")) {
+		return ineligible("Congregation investments require the Priest skill");
 	}
 	return eligible;
 }

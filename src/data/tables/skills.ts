@@ -182,7 +182,7 @@ export const skills: Skill[] = [
 		costExtra: 0,
 		prereq: "Apothecary",
 	},
-	// Divine Lore Skills
+	// Religious Skills
 	// These skills have special rules which are handles in form-rules rather than here
 	// Lumos
 	{
