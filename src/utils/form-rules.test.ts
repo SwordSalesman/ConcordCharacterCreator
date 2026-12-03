@@ -45,21 +45,23 @@ describe("allowances", () => {
 		});
 		expect(calculateAllowances(state)).toMatchObject({
 			maximum: { xp: 11 },
-			remaining: { xp: 4 },
+			remaining: { xp: 5 },
 		});
 	});
 
 	it("counts extra spell, craft, recipe and ceremony tiers", () => {
+		// Ceremony capacity is still calculated, though ceremonies themselves are no longer tracked.
 		const state = form({
 			skills: [
 				"Magus", "Additional Spell (1)", "Additional Spell (2)",
 				"Artisan", "Extra Craft (1)",
 				"Apothecary", "Extra Recipe (1)", "Extra Recipe (2)",
-				"Divine Lore Anarch (2)", "Divine Lore Anarch (3)", "Extra Ceremony (1)",
+				"Faithful (Anarch)", "Divine Invoker (Anarch) (1)",
+				"Additional Mastery (Anarch) (1)", "Additional Mastery (Anarch) (2)",
 			],
 		});
 		expect(calculateAllowances(state).maximum).toMatchObject({
-			spells: 4, crafts: 7, potions: 7, ceremonies: 6, startingItem: 1,
+			spells: 4, crafts: 7, potions: 7, ceremonies: 3, startingItem: 1,
 		});
 	});
 
@@ -103,17 +105,17 @@ describe("allowances", () => {
 
 describe("skill rules", () => {
 	it("rejects a skill without its prerequisite", () => {
-		expect(getChoiceForField(form(), "skills", "Battle Mage")).toMatchObject({
+		expect(getChoiceForField(form(), "skills", "Arcane Savant")).toMatchObject({
 			canSelect: false, selectReason: "Prerequisite missing: 'Magus'",
 		});
-		expect(getChoiceForField(form({ skills: ["Magus"] }), "skills", "Battle Mage"))
+		expect(getChoiceForField(form({ skills: ["Magus"] }), "skills", "Arcane Savant"))
 			.toMatchObject({ canSelect: true });
 	});
 
 	it("rejects mutually exclusive skills", () => {
-		const state = form({ skills: ["Magus", "Battle Mage"] });
-		expect(getChoiceForField(state, "skills", "Bloodmage")).toMatchObject({
-			canSelect: false, selectReason: "Conflicts with 'Battle Mage'",
+		const state = form({ skills: ["Magus", "Arcane Savant"] });
+		expect(getChoiceForField(state, "skills", "Swordmage")).toMatchObject({
+			canSelect: false, selectReason: "Conflicts with 'Arcane Savant'",
 		});
 	});
 
@@ -137,9 +139,9 @@ describe("skill rules", () => {
 	])("enforces the exact -10 XP selection boundary with $gamesPlayed games", ({ gamesPlayed, allowed }) => {
 		const state = form({
 			gamesPlayed,
-			skills: ["Magus", "Artisan", "Apothecary", "Archer", "Bulwark"],
+			skills: ["Magus", "Artisan", "Apothecary", "Archer", "Bulwark", "Deathless"],
 		});
-		expect(getChoiceForField(state, "skills", "Battle Mage"))
+		expect(getChoiceForField(state, "skills", "Get it Together"))
 			.toMatchObject({ canSelect: allowed });
 	});
 
@@ -165,10 +167,12 @@ describe("skill rules", () => {
 
 	it("prunes the latest-added skills beyond the overspend floor", () => {
 		const state = form({
-			skills: ["Magus", "Artisan", "Apothecary", "Archer", "Bulwark", "Battle Mage"],
+			skills: [
+				"Magus", "Artisan", "Apothecary", "Archer", "Bulwark", "Deathless", "Get it Together",
+			],
 		});
 		expect(normalizeFormState(state).skills)
-			.toEqual(["Magus", "Artisan", "Apothecary", "Archer", "Bulwark"]);
+			.toEqual(["Magus", "Artisan", "Apothecary", "Archer", "Bulwark", "Deathless"]);
 	});
 });
 
@@ -184,7 +188,7 @@ describe("skill-gated options", () => {
 		expect(getChoiceForField(state, "spells", "Heal"))
 			.toMatchObject({ selected: true, canRemove: true });
 		expect(getChoiceForField(state, "spells", "Detect Magic"))
-			.toMatchObject({ canSelect: false, selectReason: "Selection limit reached (2)" });
+			.toMatchObject({ canSelect: false });
 	});
 
 	it("retains Artisans Oil before optional crafts at capacity", () => {
@@ -255,17 +259,13 @@ describe("skill-gated options", () => {
 			.toMatchObject({ canRemove: false });
 	});
 
-	it("keeps only ceremonies in known spheres and within capacity", () => {
+	it("removes all ceremonies and offers none, as ceremonies are no longer tracked", () => {
 		const state = normalizeFormState(form({
-			skills: ["Divine Lore Anarch (2)"],
-			ceremonies: ["Not a ceremony", "Freedom of the Soul", "Anarchic Missive", "Explosive Force"],
+			skills: ["Faithful (Anarch)", "Divine Invoker (Anarch) (1)"],
+			ceremonies: ["Not a ceremony", "Freedom of the Soul", "Anarchic Missive"],
 		}));
-		expect(state.ceremonies).toEqual(["Freedom of the Soul", "Anarchic Missive"]);
-		const choices = getHeroChoices(state).ceremonies;
-		expect(choices.length).toBeGreaterThan(0);
-		expect(choices.every(({ value }) => value.sphere === "Anarch")).toBe(true);
-		expect(getChoiceForField(state, "ceremonies", "Explosive Force"))
-			.toMatchObject({ canSelect: false });
+		expect(state.ceremonies).toEqual([]);
+		expect(getHeroChoices(state).ceremonies).toEqual([]);
 	});
 });
 

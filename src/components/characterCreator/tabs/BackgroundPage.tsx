@@ -11,13 +11,6 @@ import { archetypes } from "@/data/tables/archetypes";
 import { graces } from "@/data/tables/graces";
 import { Input, TEXT_AREA_LIMIT, TextArea } from "@/components/common/Input/Input";
 import { ContentPane } from "@/components/creator/ContentPane/ContentPane";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { bandWarning } from "@/utils/validity-helper";
 
 export function BackgroundPage() {
@@ -160,26 +153,30 @@ export function BackgroundPage() {
 								{bandWarningText && <Warning>{bandWarningText}</Warning>}
 								<p>Band</p>
 								<p className="text-sm text-muted-foreground"></p>
-								<Select
+								<select
+									className="border-input bg-background-raised/60 focus:ring-ring/50 h-8 w-full cursor-pointer rounded-md border px-2 py-0.5 text-md shadow-xs transition-[color,box-shadow] outline-none focus:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
 									value={warband ?? ""}
-									onValueChange={(v) =>
-										setField("warband", v === "[None]" ? undefined : v)
+									onChange={(e) =>
+										setField(
+											"warband",
+											e.target.value === "[None]"
+												? undefined
+												: e.target.value,
+										)
 									}
 								>
-									<SelectTrigger>
-										<SelectValue placeholder="Select your band (if any)" />
-									</SelectTrigger>
-									<SelectContent>
-										<SelectItem value="[None]">[None]</SelectItem>
-										{bands
-											.filter((band) => band.realm === realm)
-											.map((band) => (
-												<SelectItem value={band.name} key={band.name}>
-													{band.name}
-												</SelectItem>
-											))}
-									</SelectContent>
-								</Select>
+									<option value="" disabled hidden>
+										Select your band (if any)
+									</option>
+									<option value="[None]">[None]</option>
+									{bands
+										.filter((band) => band.realm === realm)
+										.map((band) => (
+											<option value={band.name} key={band.name}>
+												{band.name}
+											</option>
+										))}
+								</select>
 							</div>
 
 							<Input

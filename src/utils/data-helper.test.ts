@@ -58,13 +58,13 @@ describe("summary conversion", () => {
 		expect(getDiversificationFromSummary("")).toBeUndefined();
 	});
 
-	it("compresses skill tiers and expands them again from their actual base rank", () => {
+	it("compresses skill tiers and expands them again, including names with parentheses", () => {
 		const selections = [
 			"Magus", "Additional Mana (1)", "Additional Mana (2)",
-			"Divine Lore Anarch (2)", "Divine Lore Anarch (3)",
+			"Additional Mastery (Anarch) (1)", "Additional Mastery (Anarch) (2)",
 		];
 		const summary = getSkillSummaryFromArray(selections);
-		expect(summary).toBe("Magus, Additional Mana (2), Divine Lore Anarch (3)");
+		expect(summary).toBe("Magus, Additional Mana (2), Additional Mastery (Anarch) (2)");
 		expect(getSkillsFromSummary(summary!)).toEqual(selections);
 	});
 

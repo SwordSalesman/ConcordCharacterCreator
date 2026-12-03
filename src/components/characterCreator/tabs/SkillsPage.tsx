@@ -188,7 +188,7 @@ export default function SkillsPage() {
 					</div>
 				)}
 				{trees.length > 0 && (
-					<div className="flex flex-wrap items-start gap-2 gap-y-3">
+					<div className="flex items-start flex-wrap gap-1 gap-y-2">
 						{trees.map((node) => (
 							<SkillTreeNode
 								key={node.choice.value.name}

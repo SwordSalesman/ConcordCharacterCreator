@@ -142,7 +142,7 @@ export function Header({ toggleTheme }: { toggleTheme: () => void }) {
 											?.label || "Menu"}
 									</NavigationMenuTrigger>
 									<NavigationMenuContent>
-										<ul className="grid w-[200px] gap-4">
+										<ul className="grid w-50 gap-4">
 											<li>
 												{headerLinksData.map((link) => {
 													return (
