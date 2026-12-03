@@ -65,8 +65,8 @@ export const regions: Region[] = [
 		coastal: false,
 	},
 	{
-		name: "Other",
-		realm: undefined,
+		name: "King's Pass",
+		realm: "Iron Valley",
 		territories: ["King's Pass"],
 		coastal: false,
 	},

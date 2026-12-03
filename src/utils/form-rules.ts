@@ -547,11 +547,7 @@ function choiceForList<T>({
 			item,
 			selected,
 			selected || (eligibility.eligible && !atCapacity),
-			!eligibility.eligible
-				? eligibility.reason
-				: atCapacity && !selected
-					? `Selection limit reached (${maximum})`
-					: undefined,
+			!eligibility.eligible ? eligibility.reason : undefined,
 			!isRequired(item),
 			isRequired(item) ? `Cannot unlearn ${name}` : undefined,
 		);
