@@ -64,6 +64,10 @@ Review of a group submission: `date` plus the approval fields from the group con
 
 `{ bands: { name, realm }[], sects: { name, realm }[], date }`. Written by admin tooling (`saveGroupList`).
 
+## `public/alertBannerMessage`
+
+`{ active, title, body, linkText?, linkUrl?, variant }`. Edited by hand in the Firebase console. Shown as the banner above the hero creator only while `active` is true. `title` is the collapsed summary, `variant` is `success`, `warning` or `error` (defaults to `warning`), and the link is shown only when `linkUrl` is set.
+
 ## `public/herbGardenTop10`
 
 `{ entries: ThroneLeaderboardEntry[], updatedAt: ISO string }`. Cache written by `claimThrone`.

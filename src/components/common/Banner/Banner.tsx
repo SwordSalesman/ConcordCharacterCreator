@@ -1,49 +1,65 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BiChevronUp } from "react-icons/bi";
-import { PATH_GROUPS } from "@/utils/constants";
 import { RiExternalLinkLine } from "react-icons/ri";
 import { cn } from "@/lib/utils";
+import { AlertBannerMessage, getAlertBannerMessage } from "@/hooks/use-firebase";
 
+const BANNER_VARIANTS = ["success", "warning", "error"] as const;
+const COLLAPSED_HEIGHT = 26;
+const EXPANDED_PADDING_Y = 20; // py-2.5, top and bottom
+
+function toBannerVariant(variant?: string): BannerVariant {
+	return BANNER_VARIANTS.find((v) => v === variant) ?? "warning";
+}
+
+// Shows the alert banner from the public/alertBannerMessage document, if it exists and is active.
 export function Banner() {
-	const submissionsOpen = false;
+	const [message, setMessage] = useState<AlertBannerMessage | null>(null);
 
+	console.log(message);
+
+	useEffect(() => {
+		let cancelled = false;
+		getAlertBannerMessage()
+			.then((data) => {
+				if (!cancelled) setMessage(data);
+			})
+			.catch((error) => console.error("Failed to load alert banner", error));
+		return () => {
+			cancelled = true;
+		};
+	}, []);
+
+	if (!message?.active) return null;
+
+	const { title, body, linkText, linkUrl } = message;
 	return (
 		<BannerInternal
-			show={true}
+			show
 			full={
-				submissionsOpen ? (
-					<p>
-						Submissions will close <b>September 13th</b> for both Characters and{" "}
+				<div>
+					{title && <b>{title}</b>}
+					{body && <p className="">{body}</p>}
+					{linkUrl && (
 						<a
-							href={PATH_GROUPS}
-							style={{
-								cursor: "pointer",
-								borderRadius: "4px",
-								padding: "2px 4px",
-								display: "inline-flex",
-								alignItems: "center",
-								gap: "4px",
-								border: "1px solid",
-							}}
+							href={linkUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="inline-flex items-center gap-1 rounded border border-solid px-1 py-0.5 cursor-pointer"
 						>
-							Bands
+							{linkText || linkUrl}
 							<RiExternalLinkLine />
 						</a>
-						. Make sure all your details are submitted before then!
-					</p>
-				) : (
-					<p>
-						<b>Submissions are closed.</b> You may still use this form and submit your
-						character, but the team is not guaranteed to approve your character or
-						provide a character pack.
-					</p>
-				)
+					)}
+				</div>
 			}
-			summary={submissionsOpen ? <p>Last Submit Date</p> : <p>Submissions Closed</p>}
-			type={submissionsOpen ? "warning" : "error"}
+			summary={<p>{title}</p>}
+			type={toBannerVariant(message.variant)}
 		/>
 	);
 }
+
+export type BannerVariant = "success" | "warning" | "error";
 
 function BannerInternal({
 	show,
@@ -54,9 +70,12 @@ function BannerInternal({
 	show: boolean;
 	full: React.ReactNode;
 	summary: React.ReactNode;
-	type: "success" | "warning" | "error";
+	type: BannerVariant;
 }) {
 	const [expanded, setExpanded] = useState(true);
+	// CSS can't transition to `height: auto`, so measure the full message and animate to its pixel height.
+	const fullRef = useRef<HTMLDivElement>(null);
+	const [fullHeight, setFullHeight] = useState(0);
 
 	function handleClick() {
 		setExpanded((v) => !v);
@@ -70,21 +89,32 @@ function BannerInternal({
 		if (show) scrollToBanner();
 	}, [show]);
 
+	useEffect(() => {
+		const el = fullRef.current;
+		if (!el) return;
+		const observer = new ResizeObserver(() => setFullHeight(el.offsetHeight));
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, [show]);
+
 	if (!show) return <></>;
 
 	return (
-		<div className="w-full flex justify-center bg-red-transparent">
+		<div className="@container w-full flex justify-center bg-red-transparent">
 			<div
 				className={cn(
-					"mt-[15px] mb-1 text-white rounded-[12px] relative text-[0.9em] max-w-[720px] overflow-hidden transition-all duration-[400ms] animate-banner-in",
-					expanded ? "h-[120px] w-[95%] px-6 py-2.5" : "h-[26px] w-[190px] p-3",
+					"mt-4 mb-1 text-white rounded-[12px] relative text-[0.9em] max-w-180 overflow-hidden transition-all duration-400 animate-banner-in",
+					expanded ? "w-[95%] px-5 py-2.5" : "w-48 p-3",
 				)}
-				style={{ background: `var(--banner-${type})` }}
+				style={{
+					background: `var(--banner-${type})`,
+					height: expanded ? fullHeight + EXPANDED_PADDING_Y : COLLAPSED_HEIGHT,
+				}}
 			>
 				<div
 					className={cn(
-						"cursor-pointer z-10 absolute right-0 p-[5px] transition-all duration-[400ms]",
-						expanded ? "top-[40px] rotate-0" : "top-[-8px] -rotate-180",
+						"cursor-pointer z-10 absolute right-0 top-1/2 -translate-y-1/2 p-1 transition-all duration-400 flex items-center h-full",
+						expanded ? "rotate-0" : "-rotate-180",
 					)}
 					onClick={handleClick}
 				>
@@ -92,13 +122,15 @@ function BannerInternal({
 				</div>
 				<div
 					className={cn(
-						"w-full h-full relative flex justify-center items-center text-center max-[600px]:text-[1rem] max-[600px]:leading-[1.2em] transition-all duration-[400ms]",
-						expanded ? "pr-0" : "pr-[15px]",
+						" h-full relative flex items-center text-left transition-all duration-400",
+						expanded ? "w-[calc(100cqw-6em)]" : "w-full pr-2 justify-center",
 					)}
 				>
+					{/* Fixed at the expanded content width, so its height doesn't change while the banner's width animates. */}
 					<div
+						ref={fullRef}
 						className={cn(
-							"absolute transition-all duration-[400ms]",
+							"absolute transition-all duration-400",
 							expanded ? "opacity-100" : "opacity-0",
 						)}
 					>
@@ -106,7 +138,7 @@ function BannerInternal({
 					</div>
 					<div
 						className={cn(
-							"absolute transition-all duration-[400ms]",
+							"absolute transition-all duration-400",
 							expanded ? "opacity-0" : "opacity-100",
 						)}
 					>

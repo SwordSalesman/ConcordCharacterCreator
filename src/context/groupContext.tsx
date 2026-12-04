@@ -135,6 +135,7 @@ type SetFieldAction<K extends keyof GroupState> = {
 
 type FormAction =
 	| { type: "RESET_FORM" }
+	| { type: "CLEAR_FORM" }
 	| SetFieldAction<keyof GroupState>
 	| { type: "SET_FORM"; payload: Partial<GroupState> }
 	| { type: "TOGGLE_ITEM"; field: keyof GroupState; item: string };
@@ -171,6 +172,9 @@ function formReducer(state: GroupState, action: FormAction): GroupState {
 			return { ...initialState, ...action.payload };
 		case "RESET_FORM":
 			return initialState;
+		case "CLEAR_FORM":
+			// Keeps the submission date: clearing isn't a submission, so the approval status must not change.
+			return { ...initialState, date: state.date };
 		case "TOGGLE_ITEM": {
 			const { field, item } = action;
 
@@ -235,7 +239,7 @@ export default function GroupContextProvider({
 	}
 
 	function resetForm() {
-		dispatch({ type: "RESET_FORM" });
+		dispatch({ type: "CLEAR_FORM" });
 	}
 
 	function setFormFromSummaryData(summaryForm: GroupStateSummary) {

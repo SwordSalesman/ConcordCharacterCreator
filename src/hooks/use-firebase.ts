@@ -354,6 +354,33 @@ const getGroupSubmissionMessage = async () => {
 	}
 };
 
+export interface AlertBannerMessage {
+	active?: boolean;
+	title?: string;
+	body?: string;
+	linkText?: string;
+	linkUrl?: string;
+	variant?: string;
+}
+
+const getAlertBannerMessage = async (): Promise<AlertBannerMessage | null> => {
+	const docRef = doc(db, "public", "alertBannerMessage");
+	const docSnap = await getDoc(docRef);
+	if (docSnap.exists()) {
+		const data = docSnap.data();
+		return {
+			active: data.active,
+			body: data.body,
+			title: data.title,
+			linkText: data.linkText,
+			linkUrl: data.linkUrl,
+			variant: data.variant,
+		};
+	} else {
+		return null;
+	}
+};
+
 const getGroup = async ({ type }: { type: GroupType }) => {
 	if (!auth.currentUser) throw new Error("No authenticated user");
 	const docRef = doc(db, type === "Band" ? "bands" : "sects", auth.currentUser.uid);
@@ -456,6 +483,7 @@ export {
 	getUserDetails,
 	getCharacterList,
 	getGroupSubmissionMessage,
+	getAlertBannerMessage,
 	saveApproval,
 	saveGroup,
 	saveGroupList,

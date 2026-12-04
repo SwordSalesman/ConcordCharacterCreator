@@ -1,6 +1,5 @@
 import { Button } from "@/components/common/Button/Button";
 import ContentWrapper from "@/components/layout/ContentWrapper";
-import FormContextProvider from "@/context/formContext";
 import useUserContext from "@/hooks/use-user-context";
 import { fadeStripStyle } from "@/styles/Global";
 import {
@@ -25,7 +24,7 @@ export default function Home() {
 	const siteSettings = getSiteSettings();
 
 	return (
-		<FormContextProvider>
+		<>
 			<ContentWrapper layout="narrow" className="gap-4">
 				<div className={`mt-2 pt-3 pb-2 text-center ${fadeStripStyle}`}>
 					<h1 className="text-3xl font-bold leading-6">Waystone</h1>
@@ -85,6 +84,6 @@ export default function Home() {
 			>
 				🌱
 			</Link>
-		</FormContextProvider>
+		</>
 	);
 }

@@ -101,6 +101,7 @@ type ToggleItemAction =
 
 type FormAction =
 	| { type: "RESET_FORM" }
+	| { type: "CLEAR_FORM" }
 	| SetFieldAction
 	| { type: "SET_FORM"; payload: Partial<FormState> }
 	| ToggleItemAction;
@@ -125,6 +126,9 @@ function formReducer(state: FormState, action: FormAction): FormState {
 			return normalizeFormState({ ...initialState, ...action.payload });
 		case "RESET_FORM":
 			return initialState;
+		case "CLEAR_FORM":
+			// Keeps the submission date: clearing isn't a submission, so the approval status must not change.
+			return { ...initialState, date: state.date };
 		case "TOGGLE_ITEM": {
 			const { field, item } = action;
 			if (item === undefined) {
@@ -277,9 +281,9 @@ export default function FormContextProvider({ children }: { children: React.Reac
 		dispatch({ type: "TOGGLE_ITEM", field, item } as ToggleItemAction);
 	}
 
-	// Restores the initial blank form.
+	// Clears the hero back to a blank form, keeping the user's submission date.
 	function resetForm() {
-		dispatch({ type: "RESET_FORM" });
+		dispatch({ type: "CLEAR_FORM" });
 	}
 
 	const { remaining, maximum } = useMemo(() => calculateAllowances(formState), [formState]);
