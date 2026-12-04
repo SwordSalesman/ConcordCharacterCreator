@@ -10,4 +10,4 @@ export const titleWrapperStyle = `${fadeStripStyle} text-lg text-center p-2`;
 export const gridMirrorStyle =
 	"[&>*:nth-child(odd)]:text-right [&>*:nth-child(odd)]:justify-end [&>*:nth-child(even)]:justify-start [&>*:nth-child(even)]:text-left";
 
-export const CHIP_ICON_SIZE = 18;
+export const CHIP_ICON_SIZE = 20;

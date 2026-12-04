@@ -385,24 +385,28 @@ export function OptionsPage() {
 				)}
 			</AccordionSection>
 			{choices.investmentOptions.length > 0 && (
-				<AccordionSection title="Investment Variant" align="left">
-					{choices.investmentOptions.map((choice) => {
-						const item = choice.value;
-						return (
-							<Chip
-								onClick={() => toggleItem("invOption", item.name)}
-								selected={choice.selected}
-								inactive={choice.selected ? !choice.canRemove : !choice.canSelect}
-								inactiveReason={
-									choice.selected ? choice.removeReason : choice.selectReason
-								}
-								key={item.name}
-							>
-								{item.name}
-							</Chip>
-						);
-					})}
-				</AccordionSection>
+				<div className="animate-warning-fade-in">
+					<AccordionSection title="Investment Variant" align="left">
+						{choices.investmentOptions.map((choice) => {
+							const item = choice.value;
+							return (
+								<Chip
+									onClick={() => toggleItem("invOption", item.name)}
+									selected={choice.selected}
+									inactive={
+										choice.selected ? !choice.canRemove : !choice.canSelect
+									}
+									inactiveReason={
+										choice.selected ? choice.removeReason : choice.selectReason
+									}
+									key={item.name}
+								>
+									{item.name}
+								</Chip>
+							);
+						})}
+					</AccordionSection>
+				</div>
 			)}
 			{choices.diversifyOptions.length > 0 && (
 				<div className="animate-warning-fade-in">
@@ -665,15 +669,15 @@ export function OptionsPage() {
 				</div>
 			</ContentPane>
 			<ContentPane className="flex-5">
-				<Accordion items={renderedTabs}></Accordion>
 				{showCeremonies && (
-					<div className="mt-3 p-2 border-t">
-						<Warning variant="warning">
-							Selecting your Mastered Ceremonies is now managed by the Church Team
-							during Summit.
+					<div className="mb-2">
+						<Warning variant="warning" title="Mastered Ceremonies">
+							Selecting your Mastered Ceremonies used to be done here, but is now
+							managed by the Church Team during Summit.
 						</Warning>
 					</div>
 				)}
+				<Accordion items={renderedTabs}></Accordion>
 			</ContentPane>
 		</div>
 	);
