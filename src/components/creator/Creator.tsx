@@ -9,7 +9,6 @@ import { fadeStripStyle } from "@/styles/Global.ts";
 import Image from "next/image";
 import { getRealmData } from "@/utils/data-helper.tsx";
 import useFormContext from "@/hooks/use-form-context.ts";
-import { Banner } from "../common/Banner/Banner.tsx";
 
 export interface Tab {
 	name: string;
@@ -109,8 +108,6 @@ export function Creator({
 
 	return (
 		<>
-			<Banner />
-
 			<div
 				className={cn(
 					"relative overflow-hidden min-w-75 w-full flex flex-col items-center m-auto mb-16.25 mt-1",
@@ -176,7 +173,10 @@ export function Creator({
 					<Image
 						src={realmImage}
 						className={`sm:absolute fixed w-125 z-[-1] pointer-events-none -bottom-20 -left-20
-							select-none blur-[2px] opacity-10 dark:opacity-35 animate-realm-logo-in`}
+							select-none blur-[2px]
+							saturate-400 dark:saturate-100
+							opacity-10 dark:opacity-35
+							animate-realm-logo-in`}
 						alt="Realm Background"
 					/>
 				) : null}

@@ -16,8 +16,6 @@ function toBannerVariant(variant?: string): BannerVariant {
 export function Banner() {
 	const [message, setMessage] = useState<AlertBannerMessage | null>(null);
 
-	console.log(message);
-
 	useEffect(() => {
 		let cancelled = false;
 		getAlertBannerMessage()
