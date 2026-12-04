@@ -153,7 +153,7 @@ const genTabContent = (params: {
 			link: link,
 			content: (
 				<div className="flex w-full flex-col gap-3 py-2">
-					{comment ? <i>{comment}</i> : null}
+					{comment ? <p className="text-sm text-muted-foreground">{comment}</p> : null}
 					{sections.map((s) => {
 						return (
 							<AccordionSection title={s} key={s} align="left">
@@ -206,7 +206,7 @@ const genTabContent = (params: {
 		label: label,
 		content: (
 			<div className="flex w-full flex-col gap-3 py-2">
-				{comment ? <i>{comment}</i> : null}
+				{comment ? <p className="text-sm text-muted-foreground">{comment}</p> : null}
 				<AccordionSectionSkeleton>
 					{allItems.map((choice) => {
 						const item = choice.value;

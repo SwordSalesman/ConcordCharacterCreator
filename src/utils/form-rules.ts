@@ -13,7 +13,6 @@ import {
 	getSkillsData,
 	parseRankedName,
 } from "@/utils/data-helper";
-import { canSelectPotion, getMandatoryPotions, isCrowDoktor } from "@/utils/validity-helper";
 import { regionIsNotCoastal } from "@/utils/selection-helper";
 
 export interface Remaining {
@@ -57,6 +56,32 @@ export interface HeroChoices {
 export interface Allowances {
 	remaining: Remaining;
 	maximum: Maximum;
+}
+
+const CROW_DOKTOR = "Crow Doktor";
+const CROWDOKTOR_FREE_POTION = "Al-Asah's Antidote";
+
+function isCrowDoktor(archetype?: string): boolean {
+	return archetype === CROW_DOKTOR;
+}
+
+// 📖 Crow Doktors always know Al-Asah's Antidote.
+function getMandatoryPotions(archetype?: string): string[] {
+	return isCrowDoktor(archetype) ? [CROWDOKTOR_FREE_POTION] : [];
+}
+
+// 📖 A potion locked to realms and/or archetypes is available when either lock matches.
+function canSelectPotion(potion: Potion, realm?: string, archetype?: string): boolean {
+	const hasRealmLock = !!potion.allowedRealms?.length;
+	const hasArchetypeLock = !!potion.allowedArchetypes?.length;
+	if (!hasRealmLock && !hasArchetypeLock) return true;
+
+	const realmAllowed = hasRealmLock ? !!realm && !!potion.allowedRealms?.includes(realm) : true;
+	const archetypeAllowed = hasArchetypeLock
+		? !!archetype && !!potion.allowedArchetypes?.includes(archetype)
+		: true;
+
+	return realmAllowed || archetypeAllowed;
 }
 
 // 📖 Potion capacity is 3 per Apothecary tier plus 2 per Extra Recipe tier.
