@@ -22,6 +22,7 @@ A player's hero submission, one per player. Flat **summary format**: list fields
 | ------------------------------------------------ | ---------------- | ---------------------------------------------- |
 | `player`, `email`, `date`                        | string           | Added by `saveUserForm`. `date` is submission date |
 | `heroName`, `realm`, `archetype`, `grace`        | string           |                                                |
+| `culturalTag`                                    | string           | Required for realms with cultural tags (`src/data/tables/culturalTags.ts`), currently only Kingdom of Bordevar: `Commoner`, `Common Knight`, `Noble` or `Noble Knight`. Cleared on realm change |
 | `gamesPlayed`                                    | number           |                                                |
 | `warband`, `sect`                                | string           | Band/sect names. `getBandMembers` queries `warband` |
 | `skills`, `spells`, `crafts`, `potions`, `ceremonies` | string      | Comma-separated                                |

@@ -18,6 +18,7 @@ export function characterToFormState(character: Character): FormState {
 		gamesPlayed: character.gamesPlayed ?? 0,
 		heroName: character.heroName,
 		archetype: character.archetype,
+		culturalTag: character.culturalTag,
 		grace: character.grace,
 		warband: character.warband,
 		sect: character.sect,

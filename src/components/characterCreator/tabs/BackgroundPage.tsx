@@ -4,7 +4,7 @@ import useFormContext from "../../../hooks/use-form-context";
 import { SectionDivider } from "../../creator/SectionDivider/SectionDivider";
 import { AccordionSection } from "../../common/Accordion/AccordionSection";
 import { useMemo } from "react";
-import { getRealmData } from "@/utils/data-helper";
+import { getCulturalTags, getRealmData } from "@/utils/data-helper";
 import { Chip } from "@/components/common/Chip/Chip";
 
 import { archetypes } from "@/data/tables/archetypes";
@@ -18,6 +18,7 @@ export function BackgroundPage() {
 	const {
 		realm,
 		archetype,
+		culturalTag,
 		grace,
 		heroName,
 		warband,
@@ -31,6 +32,7 @@ export function BackgroundPage() {
 	const fullRealm = realm ? getRealmData(realm) : undefined;
 
 	const bandWarningText = bandWarning({ warband, realm, bands });
+	const realmCulturalTags = getCulturalTags(realm);
 
 	const renderedArchetype = useMemo(() => {
 		if (realm) {
@@ -101,7 +103,7 @@ export function BackgroundPage() {
 		{
 			label: "Identity",
 			content: (
-				<div className="flex flex-col gap-2 w-full my-4">
+				<div className="flex flex-col gap-3 w-full my-4">
 					<Input
 						placeholder="Enter your name"
 						type="text"
@@ -110,6 +112,28 @@ export function BackgroundPage() {
 						value={heroName}
 						onChange={(e) => setField("heroName", e.target.value)}
 					/>
+
+					{realmCulturalTags.length > 0 && (
+						<div className="flex flex-col items-center">
+							{!culturalTag && (
+								<div className="flex">
+									<Warning>Please select a cultural identity.</Warning>
+								</div>
+							)}
+							<AccordionSection title="Cultural Identity">
+								{realmCulturalTags.map((tag) => (
+									<Chip
+										onClick={() => setField("culturalTag", tag.name)}
+										selected={culturalTag === tag.name}
+										key={tag.name}
+									>
+										{tag.name}
+									</Chip>
+								))}
+							</AccordionSection>
+						</div>
+					)}
+
 					<AccordionSection
 						title="Archetype"
 						link={fullRealm?.archetypeLink}
@@ -124,6 +148,7 @@ export function BackgroundPage() {
 					>
 						{renderedArchetype}
 					</AccordionSection>
+
 					<AccordionSection title="Grace" link="Graces">
 						{renderedGrace}
 					</AccordionSection>

@@ -78,6 +78,7 @@ export function CharacterSheet({
 		startingItem,
 		heroName,
 		archetype,
+		culturalTag,
 		grace,
 		warband,
 		sect,
@@ -109,6 +110,7 @@ export function CharacterSheet({
 							? ""
 							: "Hero"}
 				</div>
+				{culturalTag && <div className="italic text-muted-foreground">{culturalTag}</div>}
 				{fullGrace && (
 					<div className="italic text-muted-foreground">
 						{`${fullGrace.name}, Graced by ${fullGrace.sphere}`}

@@ -4,6 +4,7 @@ import { getGroupList, getUserFormAndApproval } from "../hooks/use-firebase";
 import useUserContext from "../hooks/use-user-context";
 import {
 	getArrayFromSummary,
+	getCulturalTags,
 	getDiversificationFromSummary,
 	getRankedSummaryFromArray,
 	getSkillsFromSummary,
@@ -45,6 +46,7 @@ export interface FormState {
 	startingItem?: string;
 	heroName?: string;
 	archetype?: string;
+	culturalTag?: string;
 	grace?: string;
 	warband?: string;
 	sect?: string;
@@ -85,6 +87,7 @@ type ChoiceField =
 	| "invTerritory"
 	| "startingItem"
 	| "archetype"
+	| "culturalTag"
 	| "grace";
 
 type SetFieldAction = {
@@ -185,6 +188,7 @@ interface FormContextInterface {
 		valid: boolean;
 		validRealm: boolean;
 		validName: boolean;
+		validCulturalTag: boolean;
 		validInvestment: boolean;
 		validBackstory: boolean;
 		validInvDetails: boolean;
@@ -250,6 +254,7 @@ export const FormContext = createContext<FormContextInterface>({
 		valid: false,
 		validRealm: false,
 		validName: false,
+		validCulturalTag: false,
 		validInvestment: false,
 		validBackstory: false,
 		validInvDetails: false,
@@ -390,6 +395,10 @@ export default function FormContextProvider({ children }: { children: React.Reac
 	const validateForm = () => {
 		const validRealm = !!formState.realm;
 		const validName = !!formState.heroName && formState.heroName.trim() !== "";
+		const realmCulturalTags = getCulturalTags(formState.realm);
+		const validCulturalTag =
+			realmCulturalTags.length === 0 ||
+			realmCulturalTags.some((tag) => tag.name === formState.culturalTag);
 		const validInvestment =
 			formState.invTier === 0 ||
 			(!!formState.investment && !!formState.invRegion && !!formState.invTerritory);
@@ -403,6 +412,7 @@ export default function FormContextProvider({ children }: { children: React.Reac
 		const valid =
 			validRealm &&
 			validName &&
+			validCulturalTag &&
 			validInvestment &&
 			validBackstory &&
 			validInvDetails &&
@@ -413,6 +423,7 @@ export default function FormContextProvider({ children }: { children: React.Reac
 			valid,
 			validRealm,
 			validName,
+			validCulturalTag,
 			validInvestment,
 			validBackstory,
 			validInvDetails,

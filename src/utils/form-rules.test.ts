@@ -360,10 +360,12 @@ describe("investment rules", () => {
 });
 
 describe("form field side effects", () => {
-	it("clears the archetype on realm change", () => {
+	it("clears the archetype and cultural tag on realm change", () => {
 		expect(applyFieldSideEffects(form({
-			realm: "Andash", archetype: "Crow Doktor",
-		}), "realm")).toMatchObject({ archetype: undefined, changes: ["realm"] });
+			realm: "Andash", archetype: "Crow Doktor", culturalTag: "Noble Knight",
+		}), "realm")).toMatchObject({
+			archetype: undefined, culturalTag: undefined, changes: ["realm"],
+		});
 	});
 
 	it("clears variant and diversification on investment change", () => {

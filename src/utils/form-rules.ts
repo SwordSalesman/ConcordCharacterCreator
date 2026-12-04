@@ -444,6 +444,9 @@ export function applyFieldSideEffects(state: FormState, field: keyof FormState):
 	};
 	if (field === "realm") {
 		nextState.archetype = undefined;
+		nextState.culturalTag = undefined;
+		nextState.warband = undefined;
+		nextState.sect = undefined;
 	}
 	if (field === "investment") {
 		nextState.invOption = undefined;

@@ -12,6 +12,7 @@ export function ReviewPage() {
 		valid,
 		validRealm,
 		validName,
+		validCulturalTag,
 		validInvestment,
 		validBackstory,
 		validInvDetails,
@@ -43,6 +44,7 @@ export function ReviewPage() {
 	const requiredFields = [];
 	if (!validName) requiredFields.push("Hero Name");
 	if (!validRealm) requiredFields.push("Realm");
+	if (!validCulturalTag) requiredFields.push("Cultural Identity");
 	if (!validInvestment) requiredFields.push("Investment");
 	if (!validBackstory) requiredFields.push("Backstory");
 	if (!validInvDetails) requiredFields.push("Investment Details");

@@ -170,6 +170,7 @@ export function Approvals() {
 		{ label: "Hero Name", key: "heroName" },
 		{ label: "Realm", key: "realm" },
 		{ label: "Archetype", key: "archetype" },
+		{ label: "Cultural Identity", key: "culturalTag" },
 		{ label: "Grace", key: "grace" },
 		{ label: "Games Played", key: "gamesPlayed" },
 		{ label: "Skills", key: "skills" },

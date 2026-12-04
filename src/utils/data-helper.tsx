@@ -1,6 +1,7 @@
 import { Skill, skills } from "@/data/tables/skills";
 import { CivilServiceRealm, realms } from "@/data/tables/realms";
 import { regions } from "@/data/tables/regions";
+import { culturalTags } from "@/data/tables/culturalTags";
 import React, { ReactNode } from "react";
 
 // ########## FORM DATA ##########
@@ -147,6 +148,10 @@ export function getNextSkill(skill: Skill): Skill {
 }
 
 // ########## REALMS ##########
+
+export function getCulturalTags(realm?: string) {
+	return culturalTags.filter((tag) => tag.realm === realm);
+}
 
 export function getRealmData(realmName: string) {
 	return [...realms, CivilServiceRealm].find((r) => r.name === realmName);

@@ -85,6 +85,11 @@ function CharacterCard({ character }: { character: Character | null }) {
 					<li>Archetype: {character.archetype !== "" ? character.archetype : "None"}</li>
 				) : null}
 			</div>
+			<div className={changeWrapperClass(changed("culturalTag"))}>
+				{character.culturalTag || changed("culturalTag") ? (
+					<li>Cultural Identity: {character.culturalTag || "None"}</li>
+				) : null}
+			</div>
 			<div className={changeWrapperClass(changed("warband"))}>
 				{character.warband || changed("warband") ? (
 					<li>Band: {character.warband !== "" ? character.warband : "None"}</li>

@@ -31,6 +31,7 @@ export interface Character {
 	gamesPlayed: number;
 	realm?: string;
 	archetype?: string;
+	culturalTag?: string;
 	grace?: string;
 	warband?: string;
 	sect?: string;

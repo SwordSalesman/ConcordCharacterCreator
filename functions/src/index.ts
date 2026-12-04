@@ -118,6 +118,7 @@ function createCharacterSheetHtml(character: Record<string, unknown>): string {
             <i>
                 ${character.realm}
                 ${character.archetype ? " ~ " + character.archetype : ""}
+                ${character.culturalTag ? " ~ " + character.culturalTag : ""}
                 ${character.grace ? " ~ " + character.grace : ""}
             </i>
         </p>
