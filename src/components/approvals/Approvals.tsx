@@ -178,7 +178,7 @@ export function Approvals() {
 		{ label: "Crafts", key: "crafts" },
 		{ label: "Starting Item", key: "startingItem" },
 		{ label: "Potions", key: "potions" },
-		{ label: "Ceremonies", key: "ceremonies" },
+		// { label: "Ceremonies", key: "ceremonies" },
 		{ label: "Investment", key: "investment" },
 		{ label: "Inv. Tier", key: "invTier" },
 		{ label: "Inv. Option", key: "invOption" },
