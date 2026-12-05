@@ -65,9 +65,13 @@ function isCrowDoktor(archetype?: string): boolean {
 	return archetype === CROW_DOKTOR;
 }
 
-// 📖 Crow Doktors always know Al-Asah's Antidote.
-function getMandatoryPotions(archetype?: string): string[] {
-	return isCrowDoktor(archetype) ? [CROWDOKTOR_FREE_POTION] : [];
+// 📖 Crow Doktors with Apothecary always know Al-Asah's Antidote. Without Apothecary they know no potions.
+function hasCrowDoktorFreePotion(skills: string[], archetype?: string): boolean {
+	return isCrowDoktor(archetype) && skills.includes("Apothecary");
+}
+
+function getMandatoryPotions(skills: string[], archetype?: string): string[] {
+	return hasCrowDoktorFreePotion(skills, archetype) ? [CROWDOKTOR_FREE_POTION] : [];
 }
 
 // 📖 A potion locked to realms and/or archetypes is available when either lock matches.
@@ -85,12 +89,12 @@ function canSelectPotion(potion: Potion, realm?: string, archetype?: string): bo
 }
 
 // 📖 Potion capacity is 3 per Apothecary tier plus 2 per Extra Recipe tier.
-// 📖 Crow Doktors gain one free-potion slot as they get Al Asah's for free: https://wiki.concordlarp.com/index.php/On_the_Value_of_Ignorance
+// 📖 Crow Doktors with Apothecary gain one free-potion slot as they get Al Asah's for free: https://wiki.concordlarp.com/index.php/On_the_Value_of_Ignorance
 function calculateMaxPotions(skills: string[], archetype?: string): number {
 	return (
 		skills.filter((skill) => skill.startsWith("Apothecary")).length * 3 +
 		skills.filter((skill) => skill.startsWith("Extra Recipe")).length * 2 +
-		(isCrowDoktor(archetype) ? 1 : 0)
+		(hasCrowDoktorFreePotion(skills, archetype) ? 1 : 0)
 	);
 }
 
@@ -417,9 +421,7 @@ function normalizeOptions(state: FormState): FormState {
 		const potion = potions.find((item) => item.name === name);
 		return !!potion && potionEligibility(potion, normalized).eligible;
 	});
-	if (normalized.skills.includes("Apothecary")) {
-		selectedPotions = [...getMandatoryPotions(normalized.archetype), ...selectedPotions];
-	}
+	selectedPotions = [...getMandatoryPotions(normalized.skills, normalized.archetype), ...selectedPotions];
 	selectedPotions = [...new Set(selectedPotions)].slice(0, allowances.potions);
 
 	// 📖 Ceremonies are removed
@@ -665,7 +667,7 @@ function potionChoices(state: FormState): RuleChoice<Potion>[] {
 		maximum: calculateAllowances(state).maximum.potions,
 		nameOf: (item) => item.name,
 		eligibilityOf: (item) => potionEligibility(item, state),
-		isRequired: (item) => getMandatoryPotions(state.archetype).includes(item.name),
+		isRequired: (item) => getMandatoryPotions(state.skills, state.archetype).includes(item.name),
 	});
 }
 

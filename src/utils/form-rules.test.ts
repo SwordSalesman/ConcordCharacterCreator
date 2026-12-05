@@ -75,6 +75,24 @@ describe("allowances", () => {
 		});
 	});
 
+	it("gives Crow Doktors without Apothecary no potion slots, so Potions is not required", () => {
+		const state = normalizeFormState(form({ archetype: "Crow Doktor" }));
+		const { maximum, remaining } = calculateAllowances(state);
+		expect(state.potions).toEqual([]);
+		expect(maximum.potions).toBe(0);
+		expect(remaining.potions).toBe(0);
+		expect(getUnspentRequiredSelections(remaining)).not.toContain("Potions");
+	});
+
+	it("requires a Crow Doktor with Apothecary to fill the remaining potion slots", () => {
+		const state = normalizeFormState(form({ skills: ["Apothecary"], archetype: "Crow Doktor" }));
+		const { maximum, remaining } = calculateAllowances(state);
+		expect(state.potions).toEqual(["Al-Asah's Antidote"]);
+		expect(maximum.potions).toBe(4);
+		expect(remaining.potions).toBe(3);
+		expect(getUnspentRequiredSelections(remaining)).toContain("Potions");
+	});
+
 	it("requires all spell, craft and potion selections but leaves ceremonies optional", () => {
 		expect(getUnspentRequiredSelections({
 			xp: 0, spells: 1, crafts: 2, potions: 1, ceremonies: 4,
