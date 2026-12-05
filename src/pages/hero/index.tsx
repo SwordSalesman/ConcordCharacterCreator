@@ -4,10 +4,11 @@ import ContentWrapper from "@/components/layout/ContentWrapper";
 import useFormContext from "@/hooks/use-form-context";
 import useUserContext from "@/hooks/use-user-context";
 import { PreMessage } from "../groups";
+import { Banner } from "@/components/common/Banner/Banner";
 
 export default function HeroPage() {
 	const { user, loading: userLoading } = useUserContext();
-	const { form, loading: formLoading } = useFormContext();
+	const { loading: formLoading } = useFormContext();
 
 	if (userLoading || (user && formLoading)) {
 		return (
@@ -28,6 +29,7 @@ export default function HeroPage() {
 
 	return (
 		<ContentWrapper>
+			<Banner />
 			<CharacterCreator />
 		</ContentWrapper>
 	);

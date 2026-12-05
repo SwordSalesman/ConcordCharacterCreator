@@ -12,11 +12,13 @@ export function ReviewPage() {
 		valid,
 		validRealm,
 		validName,
+		validCulturalTag,
 		validInvestment,
 		validBackstory,
 		validInvDetails,
 		validIcGoals,
 		validOocGoals,
+		missingSelections,
 	} = validateForm();
 
 	// This simple check avoids the page crashing during a log in form reset
@@ -30,16 +32,25 @@ export function ReviewPage() {
 	const xpWarningText = xpWarning(remaining.xp);
 	const bandWarningText = bandWarning({ warband, realm, bands });
 	const investmentRegionWarningText =
-		form.invRegion && form.realm ? investmentRegionWarning(realm, form.invRegion) : undefined;
+		form.invRegion && form.realm
+			? investmentRegionWarning({
+					realm,
+					invRegion: form.invRegion,
+					investment: form.investment,
+					invTerritory: form.invTerritory,
+				})
+			: undefined;
 
 	const requiredFields = [];
 	if (!validName) requiredFields.push("Hero Name");
 	if (!validRealm) requiredFields.push("Realm");
+	if (!validCulturalTag) requiredFields.push("Cultural Identity");
 	if (!validInvestment) requiredFields.push("Investment");
 	if (!validBackstory) requiredFields.push("Backstory");
 	if (!validInvDetails) requiredFields.push("Investment Details");
 	if (!validIcGoals) requiredFields.push("IC Goals");
 	if (!validOocGoals) requiredFields.push("OOC Goals");
+	requiredFields.push(...missingSelections);
 
 	return (
 		<ContentPane layout="narrow">

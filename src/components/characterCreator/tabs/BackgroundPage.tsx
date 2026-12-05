@@ -4,20 +4,13 @@ import useFormContext from "../../../hooks/use-form-context";
 import { SectionDivider } from "../../creator/SectionDivider/SectionDivider";
 import { AccordionSection } from "../../common/Accordion/AccordionSection";
 import { useMemo } from "react";
-import { getRealmData } from "@/utils/data-helper";
+import { getCulturalTags, getRealmData } from "@/utils/data-helper";
 import { Chip } from "@/components/common/Chip/Chip";
 
 import { archetypes } from "@/data/tables/archetypes";
 import { graces } from "@/data/tables/graces";
 import { Input, TEXT_AREA_LIMIT, TextArea } from "@/components/common/Input/Input";
 import { ContentPane } from "@/components/creator/ContentPane/ContentPane";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { bandWarning } from "@/utils/validity-helper";
 
 export function BackgroundPage() {
@@ -25,6 +18,7 @@ export function BackgroundPage() {
 	const {
 		realm,
 		archetype,
+		culturalTag,
 		grace,
 		heroName,
 		warband,
@@ -38,13 +32,14 @@ export function BackgroundPage() {
 	const fullRealm = realm ? getRealmData(realm) : undefined;
 
 	const bandWarningText = bandWarning({ warband, realm, bands });
+	const realmCulturalTags = getCulturalTags(realm);
 
 	const renderedArchetype = useMemo(() => {
 		if (realm) {
-			let newRender = archetypes
+			const newRender = archetypes
 				.filter((a) => a.realm === realm)
 				.map((a) => {
-					let selected = archetype === a.name;
+					const selected = archetype === a.name;
 					return (
 						<Chip
 							onClick={() => toggleItem("archetype", a.name)}
@@ -75,9 +70,9 @@ export function BackgroundPage() {
 	}, [realm, archetype]);
 
 	const renderedGrace = useMemo(() => {
-		var newRender = null;
+		let newRender = null;
 		newRender = graces.map((g) => {
-			let selected = grace === g.name;
+			const selected = grace === g.name;
 			return (
 				<Chip
 					onClick={() => toggleItem("grace", g.name)}
@@ -108,7 +103,7 @@ export function BackgroundPage() {
 		{
 			label: "Identity",
 			content: (
-				<div className="flex flex-col gap-2 w-full my-4">
+				<div className="flex flex-col gap-3 w-full my-4">
 					<Input
 						placeholder="Enter your name"
 						type="text"
@@ -117,6 +112,28 @@ export function BackgroundPage() {
 						value={heroName}
 						onChange={(e) => setField("heroName", e.target.value)}
 					/>
+
+					{realmCulturalTags.length > 0 && (
+						<div className="flex flex-col items-center">
+							{!culturalTag && (
+								<div className="flex">
+									<Warning>Please select a cultural identity.</Warning>
+								</div>
+							)}
+							<AccordionSection title="Cultural Identity">
+								{realmCulturalTags.map((tag) => (
+									<Chip
+										onClick={() => setField("culturalTag", tag.name)}
+										selected={culturalTag === tag.name}
+										key={tag.name}
+									>
+										{tag.name}
+									</Chip>
+								))}
+							</AccordionSection>
+						</div>
+					)}
+
 					<AccordionSection
 						title="Archetype"
 						link={fullRealm?.archetypeLink}
@@ -131,6 +148,7 @@ export function BackgroundPage() {
 					>
 						{renderedArchetype}
 					</AccordionSection>
+
 					<AccordionSection title="Grace" link="Graces">
 						{renderedGrace}
 					</AccordionSection>
@@ -138,7 +156,7 @@ export function BackgroundPage() {
 			),
 		},
 		{
-			label: "Alliances",
+			label: "Player Groups",
 			link: "Player_Groups",
 			content: (
 				<div className="flex flex-col gap-2 w-full my-4">
@@ -160,26 +178,30 @@ export function BackgroundPage() {
 								{bandWarningText && <Warning>{bandWarningText}</Warning>}
 								<p>Band</p>
 								<p className="text-sm text-muted-foreground"></p>
-								<Select
+								<select
+									className="border-input bg-background-raised/60 focus:ring-ring/50 h-8 w-full cursor-pointer rounded-md border px-2 py-0.5 text-md shadow-xs transition-[color,box-shadow] outline-none focus:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
 									value={warband ?? ""}
-									onValueChange={(v) =>
-										setField("warband", v === "[None]" ? undefined : v)
+									onChange={(e) =>
+										setField(
+											"warband",
+											e.target.value === "[None]"
+												? undefined
+												: e.target.value,
+										)
 									}
 								>
-									<SelectTrigger>
-										<SelectValue placeholder="Select your band (if any)" />
-									</SelectTrigger>
-									<SelectContent>
-										<SelectItem value="[None]">[None]</SelectItem>
-										{bands
-											.filter((band) => band.realm === realm)
-											.map((band) => (
-												<SelectItem value={band.name} key={band.name}>
-													{band.name}
-												</SelectItem>
-											))}
-									</SelectContent>
-								</Select>
+									<option value="" disabled hidden>
+										Select your band (if any)
+									</option>
+									<option value="[None]">[None]</option>
+									{bands
+										.filter((band) => band.realm === realm)
+										.map((band) => (
+											<option value={band.name} key={band.name}>
+												{band.name}
+											</option>
+										))}
+								</select>
 							</div>
 
 							<Input
@@ -191,27 +213,6 @@ export function BackgroundPage() {
 							/>
 						</>
 					)}
-				</div>
-			),
-		},
-		{
-			label: "Objectives",
-			content: (
-				<div className="flex flex-col gap-2 w-full my-4">
-					<TextArea
-						value={icGoals}
-						onChange={(e) => setField("icGoals", e.target.value)}
-						label="In Character Goals"
-						placeholder={`${TEXT_AREA_LIMIT} character limit`}
-						style={{ minHeight: "3em" }}
-					/>
-					<TextArea
-						value={oocGoals}
-						onChange={(e) => setField("oocGoals", e.target.value)}
-						label="Out of Character Goals"
-						placeholder={`${TEXT_AREA_LIMIT} character limit`}
-						style={{ minHeight: "3em" }}
-					/>
 				</div>
 			),
 		},
@@ -230,6 +231,27 @@ export function BackgroundPage() {
 						value={invDetails}
 						onChange={(e) => setField("invDetails", e.target.value)}
 						label="Investment Description"
+						placeholder={`${TEXT_AREA_LIMIT} character limit`}
+						style={{ minHeight: "3em" }}
+					/>
+				</div>
+			),
+		},
+		{
+			label: "Objectives",
+			content: (
+				<div className="flex flex-col gap-2 w-full my-4">
+					<TextArea
+						value={icGoals}
+						onChange={(e) => setField("icGoals", e.target.value)}
+						label="In Character Goals"
+						placeholder={`${TEXT_AREA_LIMIT} character limit`}
+						style={{ minHeight: "3em" }}
+					/>
+					<TextArea
+						value={oocGoals}
+						onChange={(e) => setField("oocGoals", e.target.value)}
+						label="Out of Character Goals"
 						placeholder={`${TEXT_AREA_LIMIT} character limit`}
 						style={{ minHeight: "3em" }}
 					/>

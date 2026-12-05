@@ -31,8 +31,6 @@ import {
 	GiWarPick,
 	GiWheat,
 } from "react-icons/gi";
-import { regionIsCoastal, regionIsNotCoastal } from "../../../utils/selection-helper";
-import { investmentRegionWarning } from "../../../utils/validity-helper";
 import {
 	AccordionSection,
 	AccordionSectionSkeleton,
@@ -40,175 +38,111 @@ import {
 import Accordion from "@/components/common/Accordion/Accordion";
 import { Chip } from "@/components/common/Chip/Chip";
 import { Button } from "@/components/common/Button/Button";
-import { investments as investmentsData } from "@/data/tables/investments";
-import { regions as regionsData } from "@/data/tables/regions";
-import { crafts as craftsData } from "@/data/tables/crafts";
-import { Realm } from "@/data/tables/realms";
+import { CraftType } from "@/data/tables/crafts";
 import { ContentPane } from "@/components/creator/ContentPane/ContentPane";
-import { ceremonies as ceremoniesData } from "@/data/tables/ceremonies";
-import { potions as potionsData } from "@/data/tables/potions";
-import { spells as spellsData } from "@/data/tables/spells";
-import { getNextInvestmentOption } from "@/utils/data-helper";
-import { gridMirrorStyle } from "@/styles/Global";
-import { canSelectPotion, isPotionMandatoryForHero } from "@/utils/validity-helper";
+import { CHIP_ICON_SIZE, gridMirrorStyle } from "@/styles/Global";
 import { useState } from "react";
 import { Modal } from "@/components/common/Modal/Modal";
+import { Remaining, RuleChoice } from "@/context/formContext";
+import { Warning } from "@/components/common/Warning";
+import { investmentRegionWarning } from "@/utils/validity-helper";
+
+interface OptionItem {
+	name: string;
+	type?: string;
+	rarity?: string;
+	sphere?: string;
+	alignment?: boolean;
+}
 
 const chipIcons = true;
 
 function investmentIcon(type: string) {
 	switch (type) {
 		case "Military":
-			return <GiSwordsEmblem />;
+			return GiSwordsEmblem;
 		case "Naval":
-			return <GiGalleon />;
+			return GiGalleon;
 		case "Herb Garden":
-			return <GiFallingLeaf />;
+			return GiFallingLeaf;
 		case "Leyline":
-			return <GiCrystalGrowth />;
+			return GiCrystalGrowth;
 		case "Congregation":
-			return <GiOpenBook />;
+			return GiOpenBook;
 		case "Business":
-			return <GiLockedChest />;
+			return GiLockedChest;
 		case "Farm":
-			return <GiWheat />;
+			return GiWheat;
 		case "Wilderness":
-			return <GiFruitTree />;
+			return GiFruitTree;
 		case "Mine":
-			return <GiWarPick />;
+			return GiWarPick;
 		default:
-			return <></>;
+			return undefined;
 	}
 }
 
-function chipIcon(type: string) {
-	if (!chipIcons) return <></>;
-
+function chipIcon(type: CraftType) {
 	switch (type) {
 		case "Weapon: One Handed":
-			return <GiBroadsword />;
+			return GiBroadsword;
 		case "Weapon: Great Weapon":
-			return <GiBattleAxe />;
+			return GiBattleAxe;
 		case "Weapon: Short Weapon":
-			return <GiBroadDagger />;
+			return GiBroadDagger;
 		case "Weapon: Polearm":
 		case "Weapon: Stave":
-			return <GiCrystalWand />;
+			return GiCrystalWand;
 		case "Weapon Pair: Short Weapon and One Handed Weapon":
 		case "Weapon Pair: One Handed":
-			return <GiCrossedSwords />;
+			return GiCrossedSwords;
 		case "Weapon: Bow":
-			return <GiPocketBow />;
+			return GiPocketBow;
 		case "Armour: Light":
-			return <GiNinjaArmor />;
+			return GiNinjaArmor;
 		case "Armour: Medium":
-			return <GiChestArmor />;
+			return GiChestArmor;
 		case "Armour: Heavy":
-			return <GiArmorVest />;
+			return GiArmorVest;
 		case "Armour: Clothes":
-			return <GiRobe />;
+			return GiRobe;
 		case "Talisman: Tool":
-			return <GiHammerNails />;
+			return GiHammerNails;
 		case "Talisman: Shield":
-			return <GiCheckedShield />;
+			return GiCheckedShield;
 		case "Talisman: Jewellery":
-			return <GiGemNecklace />;
+			return GiGemNecklace;
 		case "Talisman: Battlemages Circlet":
-			return <GiCrenelCrown />;
-		case "Banner":
-			return <GiTatteredBanner />;
+			return GiCrenelCrown;
+		case "Concordia: Banner":
+			return GiTatteredBanner;
 		case "Reliquary":
-			return <GiIncense />;
+			return GiIncense;
+		case "Concordia: Icon":
 		case "Special":
-			return <GiPotionBall />;
+			return GiPotionBall;
 		default:
-			return <></>;
+			return undefined;
 	}
-}
-
-function getInactive(params: any): { inactive: boolean; inactiveReason: string | undefined } {
-	const { item, selected, remainingPicks, realm, archetype, invRegion, investment } = params;
-
-	if (!selected && remainingPicks <= 0) {
-		return { inactive: true, inactiveReason: undefined };
-	}
-	if (item.name === "Artisans Oil" || item.name === "Channel Waystone") {
-		return {
-			inactive: true,
-			inactiveReason: `Cannot unlearn ${item.name}`,
-		};
-	}
-	if (item.type === "Potion" || item.type === "Tonic") {
-		if (selected && isPotionMandatoryForHero(item.name, archetype)) {
-			return {
-				inactive: true,
-				inactiveReason: `Cannot unlearn ${item.name}`,
-			};
-		}
-		if (!canSelectPotion(item, realm, archetype)) {
-			return {
-				inactive: true,
-				inactiveReason: `Only Crow Doktors and Lerona Merians can select ${item.name}`,
-			};
-		}
-	}
-	if (item.realm && item.realm !== realm) {
-		return {
-			inactive: true,
-			inactiveReason: `Heroes from your realm cannot select ${item.name}`,
-		};
-	}
-	if (
-		(regionIsNotCoastal(item.name) && !!investment && investment === "Naval") ||
-		(item.name === "Naval" && invRegion?.length && !regionIsCoastal(invRegion[0].name))
-	) {
-		return {
-			inactive: true,
-			inactiveReason: `Naval investments must be in coastal regions`,
-		};
-	}
-
-	return { inactive: false, inactiveReason: undefined };
 }
 
 const genTabContent = (params: {
 	label: string;
 	link?: string;
-	allItems: any[];
-	selectedItems: any[] | string | undefined;
-	toggleFunction: (item: any) => void;
-	remainingPicks: number;
-	subSectionTitle?: string;
-	realm?: Realm;
-	archetype?: string;
-	invRegion?: string;
+	allItems: RuleChoice<OptionItem>[];
+	toggleFunction: (item: string) => void;
+	subSectionTitle?: "type" | "rarity" | "sphere";
 	comment?: string;
-	filterFunction?: (item: any) => boolean;
 }) => {
-	let {
-		label,
-		link,
-		allItems,
-		selectedItems,
-		toggleFunction,
-		remainingPicks,
-		subSectionTitle,
-		realm,
-		archetype,
-		invRegion,
-		comment,
-		filterFunction,
-	} = params;
-
-	if (!filterFunction) filterFunction = (a) => true;
+	const { label, link, allItems, toggleFunction, subSectionTitle, comment } = params;
 
 	const sections =
 		label === "Artisan Crafts"
 			? ["Journeyman", "Expert", "Masterwork"]
 			: subSectionTitle
 				? allItems
-						.filter((i) => filterFunction(i))
-						.map((i) => i[subSectionTitle])
+						.map((choice) => choice.value[subSectionTitle])
+						.filter((value): value is string => value !== undefined)
 						.filter((value, index, array) => array.indexOf(value) === index)
 						.sort((a, b) => (a > b ? 1 : -1))
 				: null;
@@ -219,47 +153,48 @@ const genTabContent = (params: {
 			link: link,
 			content: (
 				<div className="flex w-full flex-col gap-3 py-2">
-					{comment ? <i>{comment}</i> : null}
+					{comment ? <p className="text-sm text-muted-foreground">{comment}</p> : null}
 					{sections.map((s) => {
 						return (
-							<AccordionSection
-								title={s}
-								key={s}
-								align="left"
-								children={allItems
-									.filter((item) => filterFunction(item))
-									.filter((item) =>
-										subSectionTitle ? item[subSectionTitle] === s : true,
+							<AccordionSection title={s} key={s} align="left">
+								{allItems
+									.filter((choice) =>
+										subSectionTitle
+											? choice.value[subSectionTitle] === s
+											: true,
 									)
-									.map((item) => {
-										let selected =
-											selectedItems === item.name ||
-											selectedItems?.includes(item.name);
-										const { inactive, inactiveReason } = getInactive({
-											item: item,
-											selected: selected,
-											remainingPicks: remainingPicks,
-											realm: realm,
-											archetype: archetype,
-											invRegion: invRegion,
-										});
-
+									.map((choice) => {
+										const item = choice.value;
+										const ArtisanIcon =
+											label === "Artisan Crafts" && chipIcons
+												? chipIcon(item.type as CraftType)
+												: undefined;
 										return (
 											<Chip
 												onClick={() => toggleFunction(item.name)}
-												selected={selected}
-												inactive={inactive}
-												inactiveReason={inactiveReason}
+												selected={choice.selected}
+												inactive={
+													choice.selected
+														? !choice.canRemove
+														: !choice.canSelect
+												}
+												inactiveReason={
+													choice.selected
+														? choice.removeReason
+														: choice.selectReason
+												}
 												key={item.name}
 											>
-												{label === "Artisan Crafts" && chipIcon(item.type)}
+												{!!ArtisanIcon && (
+													<ArtisanIcon size={CHIP_ICON_SIZE} />
+												)}
 												{label === "Mastered Ceremonies" &&
 													item.alignment === true && <GiMoon />}
 												{item.name}
 											</Chip>
 										);
 									})}
-							></AccordionSection>
+							</AccordionSection>
 						);
 					})}
 				</div>
@@ -271,24 +206,24 @@ const genTabContent = (params: {
 		label: label,
 		content: (
 			<div className="flex w-full flex-col gap-3 py-2">
-				{comment ? <i>{comment}</i> : null}
+				{comment ? <p className="text-sm text-muted-foreground">{comment}</p> : null}
 				<AccordionSectionSkeleton>
-					{allItems
-						.filter((item) => filterFunction(item))
-						.map((item) => {
-							let selected =
-								selectedItems === item.name || selectedItems?.includes(item.name);
-							return (
-								<Chip
-									onClick={() => toggleFunction(item.name)}
-									selected={selected}
-									inactive={!selected && remainingPicks <= 0}
-									key={item.name}
-								>
-									{item.name}
-								</Chip>
-							);
-						})}
+					{allItems.map((choice) => {
+						const item = choice.value;
+						return (
+							<Chip
+								onClick={() => toggleFunction(item.name)}
+								selected={choice.selected}
+								inactive={choice.selected ? !choice.canRemove : !choice.canSelect}
+								inactiveReason={
+									choice.selected ? choice.removeReason : choice.selectReason
+								}
+								key={item.name}
+							>
+								{item.name}
+							</Chip>
+						);
+					})}
 				</AccordionSectionSkeleton>
 			</div>
 		),
@@ -296,137 +231,106 @@ const genTabContent = (params: {
 	};
 };
 
-const genSelectedContent = (
-	items: string[],
+const genSelectedContent = <T extends { name: string } | string>(
+	choices: RuleChoice<T>[],
 	toggleFunction: (item: string) => void,
-	noDisable?: boolean,
-	disableItemFunction?: (item: string) => boolean,
 ) => {
-	if (!items.length || items[0] === undefined || items[0] === "") {
-		return null;
-	}
-	return items?.map((i) => {
+	const selectedChoices = choices.filter((choice) => choice.selected);
+	if (!selectedChoices.length) return null;
+	return selectedChoices.map((choice) => {
+		const item = choice.value;
+		const name = typeof item === "string" ? item : item.name;
 		return (
 			<Chip
-				onClick={() => toggleFunction(i)}
+				onClick={() => toggleFunction(name)}
 				shadow
-				key={i}
-				disabled={
-					!noDisable &&
-					(i === "Channel Waystone" ||
-						i === "Artisans Oil" ||
-						(disableItemFunction ? disableItemFunction(i) : false))
-				}
+				key={name}
+				inactive={!choice.canRemove}
+				inactiveReason={choice.removeReason}
 			>
-				{i}
+				{name}
 			</Chip>
 		);
 	});
 };
 
 export function OptionsPage() {
-	const { form, toggleItem, setField, remaining } = useFormContext();
 	const {
-		gamesPlayed,
-		skills,
-		spells,
-		investment,
-		invTier,
-		invRegion,
-		invTerritory,
-		invOption,
-		invDiversify,
-		crafts,
-		potions,
-		ceremonies,
-		startingItem,
-		realm,
-		archetype,
-		changes,
-	} = form;
+		form,
+		toggleItem,
+		setField,
+		remaining,
+		maximum,
+		choices,
+		investmentTier,
+		investmentStatus,
+	} = useFormContext();
+	const { invTier } = form;
+	const regionWarning =
+		form.realm && form.invRegion
+			? investmentRegionWarning({
+					realm: form.realm,
+					invRegion: form.invRegion,
+					investment: form.investment,
+					invTerritory: form.invTerritory,
+				})
+			: "";
 
-	const showSpells = skills.includes("Magus");
-	const showCrafts = skills.includes("Artisan");
-	const showPotions = skills.includes("Apothecary");
-	const showCeremonies = skills.filter((s) => s.startsWith("Divine Lore")).length > 0;
+	const showSpells = choices.spells.length > 0;
+	const showCrafts = choices.crafts.length > 0;
+	const showPotions = choices.potions.length > 0;
+	const showCeremonies = maximum.ceremonies > 0;
 
 	const [showInvTierWarning, setShowInvTierWarning] = useState(false);
 	const [showInvestmentDestroyedModal, setShowInvestmentDestroyedModal] = useState(false);
-	const [investmentDestroyed, setInvestmentDestroyed] = useState(false);
 
 	// Generate the 'selected' items on the left of the screen
-	var renderedInvestment = genSelectedContent([investment!], (i) => toggleItem("investment", i));
-	var renderedInvOption = genSelectedContent([invOption!], (i) => toggleItem("invOption", i));
-	var renderedInvDiversify = genSelectedContent(invDiversify, (i) =>
+	const renderedInvestment = genSelectedContent(choices.investments, (i) =>
+		toggleItem("investment", i),
+	);
+	const renderedInvOption = genSelectedContent(choices.investmentOptions, (i) =>
+		toggleItem("invOption", i),
+	);
+	const renderedInvDiversify = genSelectedContent(choices.diversifyOptions, (i) =>
 		toggleItem("invDiversify", i),
 	);
-	var renderedInvRegion = genSelectedContent([invRegion!], (i) => toggleItem("invRegion", i));
-	var renderedInvTerritory = genSelectedContent([invTerritory!], (i) =>
+	const renderedInvRegion = genSelectedContent(choices.regions, (i) =>
+		toggleItem("invRegion", i),
+	);
+	const renderedInvTerritory = genSelectedContent(choices.territories, (i) =>
 		toggleItem("invTerritory", i),
 	);
 
-	var renderedSpells = genSelectedContent(spells, (i) => toggleItem("spells", i));
-	var renderedCrafts = genSelectedContent(crafts, (i) => toggleItem("crafts", i));
-	var renderedStartingItem = genSelectedContent(
-		[startingItem!],
-		(i) => toggleItem("startingItem", i),
-		true,
+	const renderedSpells = genSelectedContent(choices.spells, (i) => toggleItem("spells", i));
+	const renderedCrafts = genSelectedContent(choices.crafts, (i) => toggleItem("crafts", i));
+	const renderedStartingItem = genSelectedContent(choices.startingItems, (i) =>
+		toggleItem("startingItem", i),
 	);
-	var renderedPotions = genSelectedContent(
-		potions,
-		(i) => toggleItem("potions", i),
-		false,
-		(i) => isPotionMandatoryForHero(i, archetype),
+	const renderedPotions = genSelectedContent(choices.potions, (i) => toggleItem("potions", i));
+	const renderedCeremonies = genSelectedContent(choices.ceremonies, (i) =>
+		toggleItem("ceremonies", i),
 	);
-	var renderedCeremonies = genSelectedContent(ceremonies, (i) => toggleItem("ceremonies", i));
 
-	const investmentData = investmentsData.find((i) => i.name === investment);
-	const investmentOptions = investmentData?.options ?? [];
-	// Construct the base list of diversify options from the investment, these are all (1)
-	const diversifyOptions =
-		invTier > 1 && investmentData?.diversifyOptions
-			? investmentData.diversifyOptions.map((o) => ({ name: `${o.name} (1)` }))
-			: [];
-	// Add the extra options, which will be the (2), (3) etc versions
-	const extraDiversityOptions =
-		invDiversify?.map((option) => {
-			return {
-				name: getNextInvestmentOption(option),
-			};
-		}) || [];
-	const totalDiversifyOptions = diversifyOptions.length
-		? diversifyOptions.concat(extraDiversityOptions)
-		: [];
+	const selectedRegion = choices.regions.find((choice) => choice.selected)?.value;
 
 	const investmentTabContent = (
 		<div className="flex w-full flex-col gap-3 py-2">
 			<AccordionSection title="Investment Type" link="Investments" align="left">
-				{investmentsData.map((item) => {
-					let selected = investment === item.name;
-
-					const { inactive, inactiveReason } = getInactive({
-						item: item,
-						selected: selected,
-						remainingPicks: investment ? 0 : 1,
-						realm: realm,
-						invRegion: invRegion,
-					});
-
-					const icon = investmentIcon(item.name);
+				{choices.investments.map((choice) => {
+					const item = choice.value;
+					const InvestmentIcon = investmentIcon(item.name);
 
 					return (
 						<Chip
 							onClick={() => toggleItem("investment", item.name)}
-							selected={selected}
-							inactive={invTier === 0 || inactive}
+							selected={choice.selected}
+							inactive={choice.selected ? !choice.canRemove : !choice.canSelect}
 							inactiveReason={
-								invTier === 0
-									? "Cannot select investment when tier is 0"
-									: inactiveReason
+								choice.selected ? choice.removeReason : choice.selectReason
 							}
 							key={item.name}
 						>
-							{icon}
+							{InvestmentIcon ? <InvestmentIcon size={CHIP_ICON_SIZE} /> : null}
 							{item.name}
 						</Chip>
 					);
@@ -441,7 +345,7 @@ export function OptionsPage() {
 						: undefined
 				}
 			>
-				{gamesPlayed < 1 ? (
+				{investmentTier.isFirstGame ? (
 					<p className="text-sm text-left text-muted-foreground">
 						To increase your investment tier, ensure you have done the correct sign-out
 						process at a Summit. This option will become available after your first
@@ -450,13 +354,15 @@ export function OptionsPage() {
 				) : (
 					<div className="flex justify-center items-center gap-2 ">
 						<Button
-							// secondary
-							disabled={gamesPlayed > 0 ? invTier <= 0 : invTier <= 1}
+							disabled={
+								!investmentTier.canDecrease &&
+								!investmentTier.needsDestroyConfirmation
+							}
 							onClick={() => {
-								if (invTier === 1 && gamesPlayed > 0) {
+								if (investmentTier.needsDestroyConfirmation) {
 									setShowInvestmentDestroyedModal(true);
 								}
-								if (invTier > 1) {
+								if (investmentTier.canDecrease) {
 									setField("invTier", invTier - 1);
 								}
 							}}
@@ -465,9 +371,9 @@ export function OptionsPage() {
 						</Button>
 						<div className="text-xl">{invTier}</div>
 						<Button
-							// secondary
+							disabled={!investmentTier.canIncrease}
 							onClick={() => {
-								if (invTier < 10) {
+								if (investmentTier.canIncrease) {
 									setShowInvTierWarning(true);
 									setField("invTier", invTier + 1);
 								}
@@ -478,34 +384,44 @@ export function OptionsPage() {
 					</div>
 				)}
 			</AccordionSection>
-			{investmentOptions.length > 0 && (
-				<AccordionSection title="Investment Option" align="left">
-					{investmentOptions.map((item) => {
-						let selected = invOption?.includes(item.name);
-						return (
-							<Chip
-								onClick={() => toggleItem("invOption", item.name)}
-								selected={selected}
-								inactive={invTier === 0 || (!selected && !!invOption)}
-								key={item.name}
-							>
-								{item.name}
-							</Chip>
-						);
-					})}
-				</AccordionSection>
+			{choices.investmentOptions.length > 0 && (
+				<div className="animate-warning-fade-in">
+					<AccordionSection title="Investment Variant" align="left">
+						{choices.investmentOptions.map((choice) => {
+							const item = choice.value;
+							return (
+								<Chip
+									onClick={() => toggleItem("invOption", item.name)}
+									selected={choice.selected}
+									inactive={
+										choice.selected ? !choice.canRemove : !choice.canSelect
+									}
+									inactiveReason={
+										choice.selected ? choice.removeReason : choice.selectReason
+									}
+									key={item.name}
+								>
+									{item.name}
+								</Chip>
+							);
+						})}
+					</AccordionSection>
+				</div>
 			)}
-			{totalDiversifyOptions.length > 0 && (
+			{choices.diversifyOptions.length > 0 && (
 				<div className="animate-warning-fade-in">
 					<AccordionSection title="Investment Diversification Option" align="left">
-						{totalDiversifyOptions.map((item) => {
-							let selected = invDiversify?.includes(item.name);
+						{choices.diversifyOptions.map((choice) => {
+							const item = choice.value;
 							return (
 								<Chip
 									onClick={() => toggleItem("invDiversify", item.name)}
-									selected={selected}
+									selected={choice.selected}
 									inactive={
-										invTier === 0 || (!selected && remaining.diversify <= 0)
+										choice.selected ? !choice.canRemove : !choice.canSelect
+									}
+									inactiveReason={
+										choice.selected ? choice.removeReason : choice.selectReason
 									}
 									key={item.name}
 								>
@@ -519,25 +435,19 @@ export function OptionsPage() {
 			<AccordionSection
 				title="Investment Region"
 				link="Map_of_Esterra"
-				warning={invRegion ? investmentRegionWarning(realm, invRegion) : undefined}
+				warning={regionWarning || undefined}
 				align="left"
 			>
-				{regionsData.map((region) => {
-					let selected = invRegion === region.name;
-					const { inactive, inactiveReason } = getInactive({
-						item: { name: region.name },
-						selected: selected,
-						remainingPicks: invRegion ? 0 : 1,
-						realm: realm,
-						investment: investment,
-					});
-
+				{choices.regions.map((choice) => {
+					const region = choice.value;
 					return (
 						<Chip
 							onClick={() => toggleItem("invRegion", region.name)}
-							selected={selected}
-							inactive={invTier === 0 || inactive}
-							inactiveReason={inactiveReason}
+							selected={choice.selected}
+							inactive={choice.selected ? !choice.canRemove : !choice.canSelect}
+							inactiveReason={
+								choice.selected ? choice.removeReason : choice.selectReason
+							}
 							key={region.name}
 						>
 							{region.name}
@@ -545,27 +455,24 @@ export function OptionsPage() {
 					);
 				})}
 			</AccordionSection>
-			<AccordionSection
-				title="Investment Territory"
-				link={regionsData.find((region) => region.name === invRegion)?.link}
-				align="left"
-			>
-				{invRegion ? (
-					regionsData
-						.find((region) => region.name === invRegion)
-						?.territories.map((territory) => {
-							let selected = invTerritory === territory;
-							return (
-								<Chip
-									onClick={() => toggleItem("invTerritory", territory)}
-									selected={selected}
-									inactive={invTier === 0 || (!selected && !!invTerritory)}
-									key={territory}
-								>
-									{territory}
-								</Chip>
-							);
-						})
+			<AccordionSection title="Investment Territory" link={selectedRegion?.link} align="left">
+				{selectedRegion ? (
+					choices.territories.map((choice) => {
+						const territory = choice.value;
+						return (
+							<Chip
+								onClick={() => toggleItem("invTerritory", territory)}
+								selected={choice.selected}
+								inactive={choice.selected ? !choice.canRemove : !choice.canSelect}
+								inactiveReason={
+									choice.selected ? choice.removeReason : choice.selectReason
+								}
+								key={territory}
+							>
+								{territory}
+							</Chip>
+						);
+					})
 				) : (
 					<p style={{ opacity: 0.5, fontStyle: "italic" }}>Select a Region first</p>
 				)}
@@ -602,93 +509,84 @@ export function OptionsPage() {
 		</div>
 	);
 
-	const startingItemOptions = craftsData.filter(
-		(c) => crafts.includes(c.name) && c.rarity === "Journeyman",
-	);
-
 	const renderedTabs = [];
 	renderedTabs.push({
 		label: "Investment",
 		content: investmentTabContent,
 		// link: "Investments",
 	});
-	showSpells &&
+	if (showSpells) {
 		renderedTabs.push(
 			genTabContent({
 				label: "Spells",
 				link: "List_of_Known_Magical_Spells",
-				allItems: spellsData,
-				selectedItems: spells,
+				allItems: choices.spells,
 				toggleFunction: (i: string) => toggleItem("spells", i),
-				remainingPicks: remaining.spells,
 				subSectionTitle: "type",
 			}),
 		);
-	showCrafts &&
+	}
+	if (showCrafts) {
 		renderedTabs.push(
 			genTabContent({
 				label: "Artisan Crafts",
 				link: "Artisan_Crafts",
-				allItems: craftsData,
-				selectedItems: crafts,
+				allItems: choices.crafts,
 				toggleFunction: (i: string) => toggleItem("crafts", i),
-				remainingPicks: remaining.crafts,
 				subSectionTitle: "rarity",
 			}),
 		);
-	showCrafts &&
+	}
+	if (showCrafts) {
 		renderedTabs.push(
 			genTabContent({
 				label: "Starting Item",
 				link: undefined,
-				allItems: startingItemOptions,
-				selectedItems: startingItem,
+				allItems: choices.startingItems,
 				toggleFunction: (i: string) => toggleItem("startingItem", i),
-				remainingPicks: startingItem ? 0 : 1,
 				subSectionTitle: undefined,
 				comment: "If you're a new Artisan, select your starting Journeyman item.",
 			}),
 		);
-	showPotions &&
+	}
+	if (showPotions) {
 		renderedTabs.push(
 			genTabContent({
 				label: "Potion Recipes",
 				link: "List_of_Apothecary_Potions",
-				allItems: potionsData,
-				selectedItems: potions,
+				allItems: choices.potions,
 				toggleFunction: (i: string) => toggleItem("potions", i),
-				remainingPicks: remaining.potions,
 				subSectionTitle: "type",
-				realm: realm,
-				archetype: archetype,
 			}),
 		);
-	if (showCeremonies) {
-		const loreSkills = skills
-			.filter((s) => s.startsWith("Divine Lore "))
-			.map((s) => s.split("Divine Lore ")[1].split(" (")[0]);
-		renderedTabs.push(
-			genTabContent({
-				label: "Mastered Ceremonies",
-				link: "Ceremonies_Overview",
-				allItems: ceremoniesData,
-				selectedItems: ceremonies,
-				toggleFunction: (i: string) => toggleItem("ceremonies", i),
-				remainingPicks: remaining.ceremonies,
-				subSectionTitle: "sphere",
-				realm: realm,
-				filterFunction: (c: any) => loreSkills.includes(c.sphere),
-			}),
+	}
+
+	function remainingSelectionText({
+		field,
+		warning,
+	}: {
+		field: keyof Remaining;
+		warning?: boolean;
+	}) {
+		const rem = remaining[field];
+		const max = maximum[field];
+		return (
+			<span
+				className={`duration-150 ${rem <= 0 ? "opacity-50" : warning ? "text-destructive" : ""}`}
+			>
+				{` (${max - rem}/${max})`}
+			</span>
 		);
 	}
 
 	return (
 		<div className="flex gap-2 flex-col sm:flex-row w-full">
 			<ContentPane className="flex-4">
-				<div className="flex flex-col flex-4 gap-3">
+				<div className="flex flex-col flex-4 gap-4">
 					<div>
 						<SectionDivider>
-							Investment {!investment && invTier > 0 ? ` (1 remaining)` : ""}
+							Investment
+							<span className="text-destructive">{investmentStatus.warning}</span>
 						</SectionDivider>
 						{renderedInvestment || renderedInvOption || renderedInvRegion ? (
 							// Left align the right column and right align the left column
@@ -709,7 +607,7 @@ export function OptionsPage() {
 								)}
 								{renderedInvDiversify && (
 									<>
-										<p>Diversify</p>
+										<p>Diversification</p>
 										<SectionWrapper>{renderedInvDiversify}</SectionWrapper>
 									</>
 								)}
@@ -727,65 +625,58 @@ export function OptionsPage() {
 								)}
 							</div>
 						) : (
-							<div
-								style={{
-									opacity: 0.7,
-									fontStyle: "italic",
-									padding: "0 20px",
-								}}
-							>
-								{invTier === 0
-									? "Your Investment is lost or destroyed"
-									: "Select your Investment, as well as any other options you may need."}
-							</div>
+							<div className="opacity-70 italic">{investmentStatus.emptyMessage}</div>
 						)}
 					</div>
 					{showSpells && (
 						<div>
 							<SectionDivider>
-								Spells
-								{remaining.spells > 0 ? ` (${remaining.spells} remaining)` : ""}
+								Spells {remainingSelectionText({ field: "spells", warning: true })}
 							</SectionDivider>
 							<SectionWrapper>{renderedSpells}</SectionWrapper>
 						</div>
 					)}
 					{showCrafts && (
-						<div>
-							<SectionDivider>
-								Crafts
-								{remaining.crafts > 0 ? ` (${remaining.crafts} remaining)` : ""}
-							</SectionDivider>
-							<SectionWrapper>{renderedCrafts}</SectionWrapper>
-							<SectionDivider>
-								Starting Item
-								{!startingItem ? ` (1 remaining)` : ""}
-							</SectionDivider>
-							<SectionWrapper>{renderedStartingItem}</SectionWrapper>
-						</div>
+						<>
+							<div>
+								<SectionDivider>
+									Crafts
+									{remainingSelectionText({ field: "crafts", warning: true })}
+								</SectionDivider>
+								<SectionWrapper>{renderedCrafts}</SectionWrapper>
+							</div>
+							<div>
+								<SectionDivider>
+									Starting Artisan Item
+									{remainingSelectionText({
+										field: "startingItem",
+										warning: true,
+									})}
+								</SectionDivider>
+								<SectionWrapper>{renderedStartingItem}</SectionWrapper>
+							</div>
+						</>
 					)}
 					{showPotions && (
 						<div>
 							<SectionDivider>
 								Potions
-								{remaining.potions > 0 ? ` (${remaining.potions} remaining)` : ""}
+								{remainingSelectionText({ field: "potions", warning: true })}
 							</SectionDivider>
 							<SectionWrapper>{renderedPotions}</SectionWrapper>
-						</div>
-					)}
-					{showCeremonies && (
-						<div>
-							<SectionDivider>
-								Mastered Ceremonies
-								{remaining.ceremonies > 0
-									? ` (${remaining.ceremonies} remaining)`
-									: ""}
-							</SectionDivider>
-							<SectionWrapper>{renderedCeremonies}</SectionWrapper>
 						</div>
 					)}
 				</div>
 			</ContentPane>
 			<ContentPane className="flex-5">
+				{showCeremonies && (
+					<div className="mb-2">
+						<Warning variant="warning" title="Mastered Ceremonies">
+							Selecting your Mastered Ceremonies used to be done here, but is now
+							managed by the Church Team during Summit.
+						</Warning>
+					</div>
+				)}
 				<Accordion items={renderedTabs}></Accordion>
 			</ContentPane>
 		</div>
