@@ -1,80 +1,57 @@
 # Waystone
 
-Waystone (formerly the Concord Character Creator) is the character submission system for the Concord LARP. Players build heroes (and Band/Sect groups) in a guided wizard, and reviewers approve them. Built with Next.js 16 (static export), Tailwind CSS v4 and Firebase.
+Waystone (formerly the Concord Character Creator) is the character submission site for the [Concord LARP](https://wiki.concordlarp.com/). Players build their hero in a guided wizard that applies the game's character-creation rules as they go, and the Player Support Team reviews each submission, approving it or asking for changes.
 
 - **Live site:** https://waystone.concordlarp.com/
 - **To-do board:** https://github.com/users/SwordSalesman/projects/1
 - **Firebase:** [production](https://console.firebase.google.com/project/concordcharactercreator/overview) · dev project `concordcharactercreatordev`
 
-| Page           | Purpose                                                             |
-| -------------- | ------------------------------------------------------------------- |
-| `/hero`        | Create and submit a hero                                            |
-| `/groups`      | Band/Sect submission (built, hidden behind a feature flag)          |
-| `/approvals`   | Review submissions, email players, export CSV (Editors/Admins)      |
-| `/herb-garden` | Secret cookie-clicker minigame ([notes](src/herb-garden/readme.md)) |
+## What's on the site
 
-Civil Service members can register to the "Civil Service realm" at `/hero?civilservice=true`.
+| Page           | Who                 | Purpose                                                                                             |
+| -------------- | ------------------- | --------------------------------------------------------------------------------------------------- |
+| `/hero`        | Players             | Build and submit a hero: realm, skills, spells, crafts, potions, investment, background             |
+| `/groups`      | Players             | Band/Sect submission. Built, but currently hidden behind a feature flag (shows a form link instead) |
+| `/approvals`   | Editors / Admins    | Review submissions, email players, export everything to CSV                                         |
+| `/herb-garden` | Anyone who finds it | A secret idle-clicker minigame with a "Time to Throne" leaderboard                                  |
 
-> Working on this repo with an AI agent? See [AGENTS.md](AGENTS.md) for architecture and conventions.
+Civil Service members register to the Civil Service realm at `/hero?civilservice=true`.
+
+## How it works
+
+- **Frontend:** Next.js 16 (Pages Router) exported as a static site, styled with Tailwind CSS v4. The game data (skills, crafts, realms...) is TypeScript bundled into the site.
+- **Firebase:** Auth (Google or email/password) and Firestore for users, heroes, reviews and groups. Firestore is called from the browser and protected by security rules, which currently live in the Firebase console.
+- **Cloud Functions:** sending reviews and approval emails (through Gmail), the band member lookup, and the herb garden leaderboard. These are the only parts that run on a server.
+- **Hosting:** Cloudflare Pages builds the site from git. Push to `development` for a preview site on the dev Firebase project. Merge to `production` to update the live site.
+
+### User roles
+
+Roles are set by hand in the Firestore console (`users/{uid}.role`): **Player** (1) can see and edit only their own submission. **Editor** (3) and **Admin** (4) can review everyone's. Viewer (2) exists but isn't used by the site yet.
 
 ## Local development
 
+Needs Node 22 (see `.nvmrc`).
+
 ```bash
 npm install
-cp .env.dev .env     # dev Firebase project (use .env.prod only deliberately)
+npm run env:dev      # copies .env.dev to .env (dev Firebase project). Use env:prod only on purpose
 npm run dev
 ```
 
-Other commands: `npm run build` (static export to `/out`), `npm run lint`, `npm test`.
+| Command                            | Does                                                                              |
+| ---------------------------------- | --------------------------------------------------------------------------------- |
+| `npm run build`                    | Static export to `/out`                                                           |
+| `npm run lint`                     | ESLint                                                                            |
+| `npm test`                         | Vitest: the hero rules and saved-data conversions (no browser or Firebase needed) |
+| `npm --prefix functions run build` | Compile the Cloud Functions                                                       |
+| `npm run deploy:functions:dev`     | Deploy functions to dev (deploy to production with `:prod`, by hand)              |
 
-### Tests
+GitHub Actions runs **Lint**, **Tests** and **Build** on pushes and pull requests to `production`.
 
-`npm test` runs the Vitest suite once. Tests live beside the helpers in
-`src/utils/*.test.ts` and cover hero rules, form field side effects, and saved-character
-conversions. They run in Node without Firebase credentials or a browser.
+## Working with AI agents
 
-Use `npm test -- src/utils/form-rules.test.ts` to run one file, or
-`npx vitest` for watch mode. UI interactions, Firebase persistence, and Cloud
-Functions are not covered by this suite.
+This repo is set up for AI coding agents:
 
-### Continuous integration
-
-[GitHub Actions](.github/workflows/ci.yml) runs separate **Lint**, **Tests**, and
-**Build** checks on pull requests targeting `production` or `development`, and on
-pushes to either branch. Each check uses Node.js 22 and installs dependencies with
-`npm ci`. The build uses `.env.dev`; it validates the static export without
-deploying it or Cloud Functions.
-
-After the workflow has run, select **Lint**, **Tests**, and **Build** as required
-status checks in the GitHub branch ruleset. The workflow reports results; the
-ruleset is what blocks merging when they fail.
-
-## Deployment
-
-Cloudflare Pages watches this repo:
-
-- Push to `development` → preview site (auto-generated Cloudflare URL), using the dev Firebase project.
-- Push to `production` → https://waystone.concordlarp.com/.
-
-Cloud Functions are deployed separately by hand. See [functions/README.md](functions/README.md).
-
-## Firebase
-
-We use Firebase for authentication and database on the pay-as-you-go **Blaze** plan (small free tier). Besides hosting and the domain, it is the only ongoing cost.
-
-- **Auth:** Google and email/password sign-in. Firebase handles passwords.
-- **Firestore:** stores users, characters, approvals and groups. Collections are drafted in [docs/firestore-schema.md](docs/firestore-schema.md).
-- **Security rules:** the Firestore API is public by nature (it's called from the browser), so protection comes entirely from security rules. These currently live in the Firebase console only (TODO: move into the repo). They limit access to signed-in users who own the document they touch.
-- **Cloud Functions:** approvals and emails, band member lookup, and the herb-garden leaderboard. See [functions/README.md](functions/README.md).
-
-## User roles
-
-Assigned manually in the Firestore console (`users/{uid}.role`).
-
-| Role | Name   | Access                                             |
-| ---- | ------ | -------------------------------------------------- |
-| 0    | Guest  | Signed out. Nothing                                |
-| 1    | Player | View and edit only their own data                  |
-| 2    | Viewer | View everything, edit only their own               |
-| 3    | Editor | View and edit everything (currently same as Admin) |
-| 4    | Admin  | Everything                                         |
+- **[AGENTS.md](AGENTS.md)** is the entry point. It holds the rules that apply to every task and an index of where to find deeper knowledge. `CLAUDE.md` points to it.
+- **[agent-docs/](agent-docs/)** holds the repo's own knowledge, one topic per file or folder: the hero rules and data, the saved format, Firebase and the Cloud Functions, approvals, groups, the herb garden, the stack, CI and known issues. These docs are just as useful for human developers.
+- **External agent skills** (general-purpose skills from other projects, such as `ponytail`) are pinned in `skills-lock.json` and kept separate from the repo docs. Restore them with `npm run skills:install`, which installs them to `.agents/skills/` and copies them to `.claude/skills/` for Claude Code.
