@@ -1,4 +1,54 @@
-# Apothecary - High-Level Plan (Pet Project)
+# Herb garden design history
+
+> **Read when:** you want the intent behind the herb garden design, or ideas for new features.
+> **This is history, not a spec.** It was written before and during the build, and parts are out of date (for example, the demand system and the save/leaderboard to-dos are now built). For how the game works today, read [README.md](README.md) and the code.
+
+Two parts: the original brainstorm notes, then the high-level plan that guided the build.
+
+---
+
+# Part 1: Brainstorm notes
+
+The main rules as first imagined:
+
+- Click garden beds to get herbs
+- Use herbs to make known potions
+- Sell potions to get money
+- Money is used to buy more potion recipes, hire workers, and buy Thunderoak, and eventually commissions
+- Thunderoak is used to build more garden beds, and build improvements to workers
+- Commissions are uber-expensive big investments which function as the end game progression
+
+More granular rules:
+
+- Herbs: there are 6 types of herbs. You start with a bed of Green Sunleaf (GS) and Thronesboon (TB). Herbs are harvested with a single click.
+- Potions: many recipes. You start with Elixir Vitae (1 GS + 1 TB). Potions are crafted and sold with a single click. Potions with more herbs sell for more.
+- Workers: Farmers, Apothecaries and Merchants, hired from "the tavern". Farmers harvest, Apothecaries craft, Merchants sell, each on a timer.
+- The Exchange: buy potion recipes and Thunderoak for money. Thunderoak buys garden beds and worker upgrades.
+- Economy scaling: items of the same or similar type scale in cost, probably a slow exponential. The first few upgrades come quickly, then the game slows as production ramps up.
+- Worker upgrades go two ways per type: more passive output per second, or more per click (or, for merchants, a higher sell price).
+
+### Events (not built)
+
+- Arrive as "Letter received!", like in Concord. 30 seconds to open it before it disappears. Opening shows the situation and options.
+- Should involve a choice, not just a tax or a boon. Choices could be gated behind costs and grant windfalls, temporary buffs or permanent buffs, or impose taxes or temporary debuffs.
+- Choices could be saved as upgrades and referenced by later events, giving mini storylines.
+
+### Sanctified Square (became the Church)
+
+- A new building, unlocked through a Tavern purchase.
+- Ceremonies give short-term buffs for an up-front cost, and only one is active at a time.
+- Ceremonies are unlocked like potion recipes.
+- Priests generating Crystal Mana was an open question at the time. It was built.
+- Example ceremonies: Blessing of New Spring (potions sell for 10% more), Chamber of the Restful Warrior (farmers gather faster), Chamber of Delights (merchants sell faster), Ward of Ironclad Vigor (potions are made faster), Wondrous Forests of the Night (herbs gathered twice as fast).
+
+### Open ideas from the original to-do list
+
+- Boghoffen hunting mechanic (click the treasure goblin).
+- Fix the "enter on keyboard" exploit (check whether the click rate limit already covers it).
+
+---
+
+# Part 2: Apothecary high-level plan
 
 ## Project Intent
 

@@ -12,6 +12,7 @@
 		"predeploy": "npm run build",
 		"env:dev": "cp .env.dev .env",
 		"env:prod": "cp .env.prod .env",
+		"skills:install": "npx -y skills@1.7.4 experimental_install && mkdir -p .claude/skills && cp -R .agents/skills/. .claude/skills/",
 		"deploy:functions:dev": "npx -y firebase-tools@latest deploy --only functions --project development",
 		"deploy:functions:prod": "npx -y firebase-tools@latest deploy --only functions --project production"
 	},
