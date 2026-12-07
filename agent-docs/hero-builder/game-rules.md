@@ -63,5 +63,5 @@ Not required: archetype, grace, band, sect, variant, starting item, ceremonies. 
 
 ## Things to keep in mind
 
-- Rules run in the browser to guide the player. They are **not** a security boundary, and Firestore accepts whatever the client writes.
+- Rules run in the browser to guide the player. They are **not** a security boundary. Don't rely on them to keep invalid data out of Firestore.
 - Stricter normalisation silently removes selections from existing saved heroes the next time they load. If a rule gets stricter, warn the maintainer about the effect on existing heroes.

@@ -36,7 +36,7 @@ Firebase JS SDK v9 (modular). `react-firebase-hooks` supplies `useAuthState` in 
 
 ## Trust boundary
 
-- The Firestore API is called straight from the browser, so **security rules are the only protection** for direct reads and writes. **The rules live only in the Firebase web console** and are not in this repo. As described, they limit players to their own documents and give reviewers wider read access. Nobody has checked them against the code.
+- The Firestore API is called straight from the browser, so **security rules are the only protection** for direct reads and writes. **The rules live only in the Firebase web console** and are not in this repo. As described, they limit players to their own documents and give reviewers wider read access.
 - Any change to who reads or writes what needs a matching console rule change by the maintainer. Say so in your summary. Don't invent replacement rules without seeing the live ones.
 - Privileged writes go through Cloud Functions, which check `users/{uid}.role` on the server (`submitApproval`, `getBandMembers`).
 - Route guards and `isAdmin` in the browser are only UX. See [auth-and-roles.md](../auth-and-roles.md).
