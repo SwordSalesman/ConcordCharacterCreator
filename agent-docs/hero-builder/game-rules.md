@@ -32,7 +32,7 @@ Rules change rarely and by hand, usually after a ruleset update. Don't change ga
 
 - **Tier:** fixed at 1 before the first game (`gamesPlayed === 0`). Afterwards 0–10 (`MAX_INVESTMENT_TIER`). **Tier 0 = destroyed:** it clears the investment, variant, diversification, region and territory. Dropping from 1 to 0 needs confirmation in the UI.
 - **Naval** needs a coastal region. **Congregation** needs the `Priest` skill.
-- **Variant** (`invOption`): Wilderness and Mine have a list of variants. Pick one. The UI shows "(Select a variant)", but it doesn't block submission.
+- **Variant** (`invOption`): Wilderness and Mine have a list of variants. Must pick one. The UI shows "(Select a variant)" and submission is blocked until one is chosen.
 - **Diversification** (`invDiversify`): Business (mine resources) and Farm (wilderness resources) must pick one. The UI shows "(Select a Diversification)" and submission is blocked until one is chosen.
 - **Territory** must belong to the selected region.
 - **Warning, not a block:** a region not held by your realm runs at half capacity. Naval investments in port territories (`Legend City`, `Bayward South`) are exempt.
@@ -51,11 +51,11 @@ Every edit adds the field name to `changes`, which reviewers see as highlights. 
 
 - `realm` and `heroName`.
 - `culturalTag` if the realm has cultural tags. Currently only Kingdom of Bordevar: Commoner, Common Knight, Noble or Noble Knight.
-- Investment, diversification (Business and Farm only), region and territory, unless tier is 0.
+- Investment, variant (Wilderness and Mine only), diversification (Business and Farm only), region and territory, unless tier is 0.
 - `backstory`, `icGoals`, `oocGoals`, and `invDetails` (unless tier is 0).
 - **All** spell, craft and potion slots filled.
 
-Not required: archetype, grace, band, sect, variant, starting item, ceremonies. An unfinished hero must stay editable. Being invalid only disables "Save & Submit".
+Not required: archetype, grace, band, sect, starting item, ceremonies. An unfinished hero must stay editable. Being invalid only disables "Save & Submit".
 
 ## Other warnings (`validity-helper.ts`)
 
