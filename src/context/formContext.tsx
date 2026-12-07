@@ -310,18 +310,20 @@ export default function FormContextProvider({ children }: { children: React.Reac
 				? "(None Selected)"
 				: remaining.invOption > 0
 					? "(Select a variant)"
-					: !formState.invRegion
-						? "(Select a Region)"
-						: !formState.invTerritory
-							? "(Select a Territory)"
-							: "";
+					: remaining.diversify > 0
+						? "(Select a Diversification)"
+						: !formState.invRegion
+							? "(Select a Region)"
+							: !formState.invTerritory
+								? "(Select a Territory)"
+								: "";
 		return {
 			warning,
 			emptyMessage: destroyed
 				? "Your Investment is lost or destroyed"
 				: "Select your Investment, as well as any other options you may need.",
 		};
-	}, [formState, remaining.invOption]);
+	}, [formState, remaining.invOption, remaining.diversify]);
 
 	// Expands ranked skills and migrates legacy diversification only at the persistence boundary.
 	function setFormFromSummaryData(summaryForm: FormStateSummary) {
@@ -401,7 +403,10 @@ export default function FormContextProvider({ children }: { children: React.Reac
 			realmCulturalTags.some((tag) => tag.name === formState.culturalTag);
 		const validInvestment =
 			formState.invTier === 0 ||
-			(!!formState.investment && !!formState.invRegion && !!formState.invTerritory);
+			(!!formState.investment &&
+				remaining.diversify <= 0 &&
+				!!formState.invRegion &&
+				!!formState.invTerritory);
 		const validBackstory = !!formState.backstory && formState.backstory.trim() !== "";
 		const validInvDetails =
 			formState.invTier === 0 ||
