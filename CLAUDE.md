@@ -1,1 +1,1 @@
-See [AGENTS.md](AGENTS.md) for all project and agent guidance.
+See @AGENTS.md for all project and agent guidance.

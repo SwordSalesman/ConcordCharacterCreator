@@ -119,6 +119,20 @@ describe("allowances", () => {
 		});
 		expect(calculateAllowances(form({ investment: "Mine" })).maximum.diversify).toBe(0);
 	});
+
+	// validateForm blocks submission while either of these is above 0.
+	it("leaves a mandatory variant or diversification outstanding until one is picked", () => {
+		for (const investment of ["Wilderness", "Mine"]) {
+			expect(calculateAllowances(form({ investment })).remaining)
+				.toMatchObject({ invOption: 1, diversify: 0 });
+		}
+		for (const investment of ["Business", "Farm"]) {
+			expect(calculateAllowances(form({ investment })).remaining)
+				.toMatchObject({ invOption: 0, diversify: 1 });
+		}
+		expect(calculateAllowances(form({ investment: "Military" })).remaining)
+			.toMatchObject({ invOption: 0, diversify: 0 });
+	});
 });
 
 describe("skill rules", () => {

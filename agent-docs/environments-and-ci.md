@@ -1,7 +1,7 @@
 # Environments, flags, hosting and CI
 
 > **Read when:** setting up locally, switching Firebase projects, toggling a flag, or anything about deploys and CI.
-> **Key files:** `.env.dev`, `.env.prod`, `src/utils/settings.ts`, `.github/workflows/ci.yml`, `package.json` scripts, `.firebaserc`, `public/_headers`
+> **Key files:** `.env.dev`, `.env.prod`, `src/utils/settings.ts`, `.github/workflows/ci.yml`, `package.json` scripts, `.firebaserc`, `public/_headers`, `.claude/hooks/block-production.mjs`
 
 ## Environment files
 
@@ -53,7 +53,7 @@ Env vars are baked in at build time. On Cloudflare they are set in the Pages pro
 2. Open a PR from `development` to `production`. Merging deploys the live site.
 3. If the release depends on function or console changes, deploy the functions to production and make the console edits (rules, `public/*` docs) first or at the same time.
 
-Never push to `production`, deploy, or edit production data without explicit approval.
+Agents never push or merge to `production`, even with approval: a human does that step. A PreToolUse hook in `.claude/settings.json` blocks it for Claude Code. Don't deploy or edit production data without explicit approval.
 
 ## CI
 

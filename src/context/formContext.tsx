@@ -404,6 +404,7 @@ export default function FormContextProvider({ children }: { children: React.Reac
 		const validInvestment =
 			formState.invTier === 0 ||
 			(!!formState.investment &&
+				remaining.invOption <= 0 &&
 				remaining.diversify <= 0 &&
 				!!formState.invRegion &&
 				!!formState.invTerritory);
