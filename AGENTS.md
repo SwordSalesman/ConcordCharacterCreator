@@ -4,7 +4,7 @@ The entry point for AI coding agents working in this repo. `CLAUDE.md` points he
 
 This file is an **index**. It holds the rules that apply to every task, then points you at the repo knowledge in [`agent-docs/`](agent-docs/).
 
-## Before you change any code
+## Before you begin any task
 
 Do these first, even for small tasks:
 
@@ -26,25 +26,25 @@ Do these first, even for small tasks:
 
 ## Where to look
 
-| If your task involves...                                                      | Read                                                                                   |
-| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Hero wizard state, reducer, how rules reach the pages                         | [hero-builder/README.md](agent-docs/hero-builder/README.md)                            |
-| A game rule: XP, prerequisites, slots, mandatory picks, investments, validity | [hero-builder/game-rules.md](agent-docs/hero-builder/game-rules.md)                    |
-| Adding or editing skills, crafts, potions, realms, regions, archetypes        | [hero-builder/game-data.md](agent-docs/hero-builder/game-data.md)                      |
-| How heroes are saved and loaded, legacy records, the `changes` field          | [hero-builder/saved-format.md](agent-docs/hero-builder/saved-format.md)                |
-| Reviewing submissions, approval emails, CSV export                            | [approvals.md](agent-docs/approvals.md)                                                |
-| Bands, Sects, the groups feature flag                                         | [groups.md](agent-docs/groups.md)                                                      |
-| Sign-in, password reset, roles, route guards                                  | [auth-and-roles.md](agent-docs/auth-and-roles.md)                                      |
-| Firebase client calls, the trust boundary, security rules                     | [firebase/README.md](agent-docs/firebase/README.md)                                    |
-| Stored data shapes and collections                                            | [firebase/firestore-schema.md](agent-docs/firebase/firestore-schema.md)                |
-| `submitApproval`, `getBandMembers`, `claimThrone`, secrets, function deploys  | [firebase/cloud-functions.md](agent-docs/firebase/cloud-functions.md)                  |
+| If your task involves...                                                       | Read                                                                                  |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Hero wizard state, reducer, how rules reach the pages                          | [hero-builder/README.md](agent-docs/hero-builder/README.md)                           |
+| A game rule: XP, prerequisites, slots, mandatory picks, investments, validity  | [hero-builder/game-rules.md](agent-docs/hero-builder/game-rules.md)                   |
+| Adding or editing skills, crafts, potions, realms, regions, archetypes         | [hero-builder/game-data.md](agent-docs/hero-builder/game-data.md)                     |
+| How heroes are saved and loaded, legacy records, the `changes` field           | [hero-builder/saved-format.md](agent-docs/hero-builder/saved-format.md)               |
+| Reviewing submissions, approval emails, CSV export                             | [approvals.md](agent-docs/approvals.md)                                               |
+| Bands, Sects, the groups feature flag                                          | [groups.md](agent-docs/groups.md)                                                     |
+| Sign-in, password reset, roles, route guards                                   | [auth-and-roles.md](agent-docs/auth-and-roles.md)                                     |
+| Firebase client calls, the trust boundary, security rules                      | [firebase/README.md](agent-docs/firebase/README.md)                                   |
+| Stored data shapes and collections                                             | [firebase/firestore-schema.md](agent-docs/firebase/firestore-schema.md)               |
+| `submitApproval`, `getBandMembers`, `claimThrone`, secrets, function deploys   | [firebase/cloud-functions.md](agent-docs/firebase/cloud-functions.md)                 |
 | Banner text, group-list, roles and other things edited in the Firebase console | [firebase/console-managed-content.md](agent-docs/firebase/console-managed-content.md) |
-| The herb garden minigame                                                      | [herb-garden/README.md](agent-docs/herb-garden/README.md)                              |
-| Framework limits, dependencies, code conventions                              | [tech-stack.md](agent-docs/tech-stack.md)                                              |
-| Components, Tailwind tokens, theming, animations                              | [ui-and-styling.md](agent-docs/ui-and-styling.md)                                      |
-| Env files, env flags, site settings, hosting, CI, releasing                   | [environments-and-ci.md](agent-docs/environments-and-ci.md)                            |
-| Vitest setup and what is covered                                              | [testing.md](agent-docs/testing.md)                                                    |
-| Known bugs, risks, cruft and TODOs                                            | [known-issues.md](agent-docs/known-issues.md)                                          |
+| The herb garden minigame                                                       | [herb-garden/README.md](agent-docs/herb-garden/README.md)                             |
+| Framework limits, dependencies, code conventions                               | [tech-stack.md](agent-docs/tech-stack.md)                                             |
+| Components, Tailwind tokens, theming, animations                               | [ui-and-styling.md](agent-docs/ui-and-styling.md)                                     |
+| Env files, env flags, site settings, hosting, CI, releasing                    | [environments-and-ci.md](agent-docs/environments-and-ci.md)                           |
+| Vitest setup and what is covered                                               | [testing.md](agent-docs/testing.md)                                                   |
+| Known bugs, risks, cruft and TODOs                                             | [known-issues.md](agent-docs/known-issues.md)                                         |
 
 ## What this is
 
