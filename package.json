@@ -12,7 +12,7 @@
 		"predeploy": "npm run build",
 		"env:dev": "cp .env.dev .env",
 		"env:prod": "cp .env.prod .env",
-		"skills:install": "npx -y skills@1.7.4 experimental_install && mkdir -p .claude/skills && cp -R .agents/skills/. .claude/skills/",
+		"skills:install": "npx -y skills install && mkdir -p .claude/skills && cp -R .agents/skills/. .claude/skills/",
 		"deploy:functions:dev": "npx -y firebase-tools@latest deploy --only functions --project development",
 		"deploy:functions:prod": "npx -y firebase-tools@latest deploy --only functions --project production"
 	},
@@ -54,6 +54,7 @@
 		"eslint-config-next": "^16.4.2",
 		"firebase-tools": "^15.34.0",
 		"gh-pages": "^5.0.0",
+		"skills": "^1.10.1",
 		"tw-animate-css": "^1.3.8",
 		"typescript": "^5",
 		"vitest": "^5.1.0"
