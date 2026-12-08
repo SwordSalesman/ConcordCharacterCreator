@@ -78,12 +78,14 @@
       "sourceType": "github"
     },
     "grill-me": {
+      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
       "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
       "skillPath": "skills/productivity/grill-me/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "grill-with-docs": {
+      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
       "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",
       "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
       "source": "mattpocock/skills",
@@ -104,24 +106,28 @@
       "sourceType": "github"
     },
     "ponytail": {
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
       "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b",
       "skillPath": "skills/ponytail/SKILL.md",
       "source": "dietrichgebert/ponytail",
       "sourceType": "github"
     },
     "ponytail-audit": {
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
       "computedHash": "20dca08a5d047285c61702d496317eb84f501bbd573a45f3c8f93fdb3cecde4c",
       "skillPath": "skills/ponytail-audit/SKILL.md",
       "source": "dietrichgebert/ponytail",
       "sourceType": "github"
     },
     "ponytail-help": {
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
       "computedHash": "decfe28950443ddc04cf06badab1ebe325d149bc7dccdd3ce43ff8be27d92103",
       "skillPath": "skills/ponytail-help/SKILL.md",
       "source": "dietrichgebert/ponytail",
       "sourceType": "github"
     },
     "ponytail-review": {
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
       "computedHash": "fe7b781db99ce79d931cdc798b3fbccd84b82538de4a3fc5f6d9d466946d1458",
       "skillPath": "skills/ponytail-review/SKILL.md",
       "source": "dietrichgebert/ponytail",
@@ -149,6 +155,7 @@
       "sourceType": "github"
     },
     "wait-what": {
+      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
       "computedHash": "70c9bf9f5a84b6849760f9492f569d5aa12307a0310323fde5f583144730c26c",
       "skillPath": "skills/productivity/wait-what/SKILL.md",
       "source": "mattpocock/skills",
@@ -169,6 +176,7 @@
       "sourceType": "github"
     },
     "xcode-project-setup": {
+      "commit": "c95b90106b8264b009bc7011eb5a407bd99c8d77",
       "computedHash": "04566bda2e5e37197a4fedc98b04d6c037d6e280e9fab1d66801efb5bdd309f8",
       "skillPath": "skills/xcode-project-setup/SKILL.md",
       "source": "firebase/agent-skills",
