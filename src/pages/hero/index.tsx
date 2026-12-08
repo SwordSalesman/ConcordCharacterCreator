@@ -21,8 +21,8 @@ export default function HeroPage() {
 	if (!user) {
 		return (
 			<PreMessage
-				title="Sign In Required"
-				message="Please sign in to create and submit your hero for approval."
+				title="Build your Hero"
+				message="Sign in to build your character for Perth's Concord LARP and submit it for approval."
 			/>
 		);
 	}

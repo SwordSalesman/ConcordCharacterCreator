@@ -32,7 +32,7 @@ Use these before writing new markup.
 | `creator/ContentPane`, `creator/SectionDivider` | Panels and section headings inside wizard tabs                                                  |
 | `layout/ContentWrapper.tsx`              | Page width: `narrow` (600px), `medium` (740px), `wide` (1200px)                                        |
 | `layout/Header.tsx`                      | Nav (`ui/navigation-menu`), theme toggle, login, role-gated links, a DevMode label when `NEXT_PUBLIC_DEBUG_TEXT=DevMode` |
-| `layout/PageMeta.tsx`                    | `<title>` and Open Graph tags. Add new routes to its name map                                          |
+| `layout/PageMeta.tsx`                    | `<title>`, description, canonical, Open Graph and `noindex` tags. Add new routes to its name map, and private ones to its `noIndex` list. Add public routes to `public/sitemap.xml` |
 
 `src/components/ui/` holds Radix-generated shadcn files (`dialog`, `input`, `textarea`, `navigation-menu`), lightly edited. Wrap them in `common/` rather than using them directly in pages. `components.json` is set up for the shadcn CLI.
 

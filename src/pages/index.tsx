@@ -1,4 +1,4 @@
-import { Button } from "@/components/common/Button/Button";
+import { buttonVariants } from "@/components/common/Button/Button";
 import ContentWrapper from "@/components/layout/ContentWrapper";
 import useUserContext from "@/hooks/use-user-context";
 import { fadeStripStyle } from "@/styles/Global";
@@ -14,12 +14,10 @@ import {
 import { copyText } from "@/utils/odd-jobs";
 import { getSiteSettings } from "@/utils/settings";
 import Link from "next/link";
-import { useRouter } from "next/router";
 import { FaStamp, FaUser, FaUsers } from "react-icons/fa";
 import { GiScrollQuill } from "react-icons/gi";
 
 export default function Home() {
-	const router = useRouter();
 	const { isAdmin, loading } = useUserContext();
 	const siteSettings = getSiteSettings();
 
@@ -28,32 +26,32 @@ export default function Home() {
 			<ContentWrapper layout="narrow" className="gap-4">
 				<div className={`mt-2 pt-3 pb-2 text-center ${fadeStripStyle}`}>
 					<h1 className="text-3xl font-bold leading-6">Waystone</h1>
-					<i className="text-xs text-muted-foreground">
+					<p className="text-xs text-muted-foreground italic leading-5 pt-1">
 						The Portal for Concordian Heroes
-					</i>
+					</p>
 				</div>
 				<p className="text-center">
-					Use this site to submit your Hero and Player Groups for Concord Larp.
+					Use this site to submit your Hero and Player Groups for Concord LARP.
 					You&apos;ll need to sign in to submit. If you run into an issue, get in touch at{" "}
 					<i onClick={() => copyText(PST_EMAIL)}>{PST_EMAIL} (click to copy)</i>.
 				</p>
 				<div className="flex flex-col items-center justify-center gap-3">
-					<Button onClick={() => router.push(PATH_HERO)} size="lg">
+					<Link href={PATH_HERO} className={buttonVariants({ size: "lg" })}>
 						<FaUser className="size-6" />
 						<p className="text-lg">Submit your Hero</p>
-					</Button>
+					</Link>
 					{siteSettings.pages.groups && (
-						<Button onClick={() => router.push(PATH_GROUPS)} size="lg">
+						<Link href={PATH_GROUPS} className={buttonVariants({ size: "lg" })}>
 							<FaUsers className="size-6" />
 							{/* <FaBanner */}
 							<p className="text-lg">Submit your Group </p>
-						</Button>
+						</Link>
 					)}
 					{siteSettings.pages.downtime && (
-						<Button onClick={() => router.push(PATH_DOWNTIME)} size="lg">
+						<Link href={PATH_DOWNTIME} className={buttonVariants({ size: "lg" })}>
 							<GiScrollQuill className="size-6" />
 							<p className="text-lg">Submit your Downtime</p>
-						</Button>
+						</Link>
 					)}
 				</div>
 				{isAdmin && !loading && (
@@ -64,15 +62,18 @@ export default function Home() {
 							Team functions
 						</p>
 						<div className="flex flex-col items-center justify-center gap-3 text-muted-foreground">
-							<Button onClick={() => router.push(PATH_APPROVALS)} size="lg">
+							<Link href={PATH_APPROVALS} className={buttonVariants({ size: "lg" })}>
 								<FaStamp className="size-6" />
 								<p className="text-lg">Hero Approvals</p>
-							</Button>
+							</Link>
 							{siteSettings.pages.downtime && (
-								<Button onClick={() => router.push(PATH_DOWNTIME_MANAGE)} size="lg">
+								<Link
+									href={PATH_DOWNTIME_MANAGE}
+									className={buttonVariants({ size: "lg" })}
+								>
 									<GiScrollQuill className="size-6" />
 									<p className="text-lg">Manage Downtime</p>
-								</Button>
+								</Link>
 							)}
 						</div>
 					</div>

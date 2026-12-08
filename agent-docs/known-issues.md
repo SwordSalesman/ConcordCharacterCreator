@@ -47,6 +47,6 @@ These are observations from reading the code. They are not a prioritised backlog
 - `package.json`: `"nme"` should be `"name"`. `gh-pages` and the `predeploy` script are legacy. `start` (`next start`) doesn't work with a static export.
 - `next.config.ts` lists `@chakra-ui/react` in `optimizePackageImports`, which isn't installed.
 - `@dnd-kit/core` and `@dnd-kit/dom` are imported by the herb garden but are only transitive dependencies. Add them explicitly or switch the imports.
-- Leftovers from older setups: `dist/output.css` (a Tailwind v3 build output), and `public/index.html` (a Create React App template, unused by Next).
+- Leftover from an older setup: `dist/output.css` (a Tailwind v3 build output).
 - Unused: `src/data/tables/bands.json`, `UploadGroupList` (commented out), `saveGroupApproval` / `getGroupApproval`, the `ceremonies` table and `calculateMaxCeremonies` (ceremonies are off), the `pages.hero`, `pages.approvals` and `pages.ceremonies` flags, `PATH_CEREMONIES`, role 2 (Viewer).
 - `/downtime` and `/manage-downtime` are placeholder pages behind `pages.downtime`. An Excalidraw sketch link is in `manage-downtime/index.tsx`.
