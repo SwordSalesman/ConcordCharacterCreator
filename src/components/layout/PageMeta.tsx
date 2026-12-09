@@ -1,5 +1,7 @@
 import {
 	PATH_APPROVALS,
+	PATH_DOWNTIME,
+	PATH_DOWNTIME_MANAGE,
 	PATH_GROUPS,
 	PATH_HERB_GARDEN,
 	PATH_HERO,
@@ -11,22 +13,44 @@ import { useRouter } from "next/router";
 export function PageMeta() {
 	const { pathname } = useRouter();
 
-	const pathName: Record<string, string> = {
-		// "/": "Home",
-		[PATH_HERO]: "Hero",
-		[PATH_GROUPS]: "Groups",
-		"/maintenance": "Maintenance",
-		[PATH_APPROVALS]: "Approvals",
-		[PATH_HERB_GARDEN]: "Herb Garden",
-		[PATH_RESET_PASSWORD]: "Reset Password",
+	const pathDetails: Record<
+		string,
+		{
+			name: string;
+			description?: string;
+			index?: boolean;
+		}
+	> = {
+		[PATH_HERO]: {
+			name: "Hero",
+			description: "Build your Hero for Perth's Concord LARP and submit it for approval.",
+			index: true,
+		},
+		[PATH_GROUPS]: {
+			name: "Groups",
+			description: "Submit your Band or Sect for Perth's Concord LARP.",
+			index: true,
+		},
+		[PATH_HERB_GARDEN]: {
+			name: "Herb Garden",
+			description: "Manage your humble Concordian apothecary operation in this minigame.",
+			index: true,
+		},
+		"/maintenance": { name: "Maintenance" },
+		[PATH_RESET_PASSWORD]: { name: "Reset Password" },
+		[PATH_APPROVALS]: { name: "Approvals" },
+		[PATH_DOWNTIME]: { name: "Downtime" },
+		[PATH_DOWNTIME_MANAGE]: { name: "Manage Downtime" },
 	};
 
-	const name = pathName[pathname];
+	const name = pathDetails[pathname]?.name;
 
 	const title = `${name ? `${name} | ` : ""}Waystone`;
-	const description = "The Portal for Concordian Heroes";
-	const image = "https://i.imgur.com/4DM5P9x.png";
-	const url = "https://waystone.concordlarp.com/";
+	const description =
+		pathDetails[pathname]?.description ??
+		"The Portal for Concordian Heroes. Build and submit your character for Perth's Concord LARP.";
+	const url = "https://waystone.concordlarp.com";
+	const image = `${url}/og-image.jpg`;
 
 	return (
 		<Head>
@@ -36,11 +60,18 @@ export function PageMeta() {
 			<meta property="og:description" content={description} />
 			<meta name="viewport" content="width=device-width, initial-scale=1" />
 			<meta property="og:image" content={image} />
+			<meta name="twitter:card" content="summary_large_image" />
 			<meta name="twitter:image" content={image} />
 			<meta property="og:type" content="website" />
-			<meta property="og:url" content={url} />
-			<meta property="og:site_name" content={title} />
+			<meta property="og:url" content={url + pathname} />
+			<meta property="og:site_name" content="Waystone" />
 			<link rel="icon" href="/favicon.ico" />
+			<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+			<link rel="manifest" href="/manifest.json" />
+			<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef2f5" />
+			<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14191e" />
+			{!!pathDetails[pathname]?.index && <link rel="canonical" href={url + pathname} />}
+			{!pathDetails[pathname]?.index && <meta name="robots" content="noindex" />}
 		</Head>
 	);
 }

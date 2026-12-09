@@ -36,7 +36,7 @@ export function IntroPage() {
 				<div className="flex justify-center gap-2 items-center">
 					<p className="">Click on these for a relevant wiki page</p>
 					<div className="relative pl-5 pr-3">
-						<div className="absolute top-0 -left-0 pointer-none -rotate-60">
+						<div className="absolute top-0 left-0 pointer-none -rotate-60">
 							<PiArrowBendRightDownBold className="size-5" />
 						</div>
 						<WikiLink className="animate-scale-pulse" />
@@ -62,11 +62,11 @@ export function IntroPage() {
 					How many summits has this character attended?
 				</div>
 				<div className="flex flex-row items-center justify-center mt-1">
-					<Button onClick={handleMinus}>
+					<Button onClick={handleMinus} aria-label="Decrease games played">
 						<BiMinus />
 					</Button>
 					<div className="text-xl font-bold font-sans w-12">{gamesPlayed || 0}</div>
-					<Button onClick={handlePlus}>
+					<Button onClick={handlePlus} aria-label="Increase games played">
 						<BiPlus />
 					</Button>
 				</div>

@@ -174,7 +174,7 @@ function GroupSubmissionGoogleFormLink() {
 
 	return (
 		<div className="mx-auto px-4 py-8 max-w-125 flex flex-col text-center gap-5">
-			<h1 className="text-2xl font-bold">Group Submissions</h1>
+			<h1 className="text-2xl">Group Submissions</h1>
 			<>
 				{!groupSubmissionMessage && <LoadingSpinner />}
 				{groupSubmissionMessage?.body && (
