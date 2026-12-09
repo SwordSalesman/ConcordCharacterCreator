@@ -16,11 +16,14 @@ export function PageMeta() {
 	const pathDetails: Record<
 		string,
 		{
-			name: string;
+			name?: string;
 			description?: string;
 			index?: boolean;
 		}
 	> = {
+		["/"]: {
+			index: true,
+		},
 		[PATH_HERO]: {
 			name: "Hero",
 			description: "Build your Hero for Perth's Concord LARP and submit it for approval.",
@@ -71,7 +74,14 @@ export function PageMeta() {
 			<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef2f5" />
 			<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14191e" />
 			{!!pathDetails[pathname]?.index && <link rel="canonical" href={url + pathname} />}
-			{!pathDetails[pathname]?.index && <meta name="robots" content="noindex" />}
+			<meta
+				name="robots"
+				content={
+					pathDetails[pathname]?.index
+						? "index, follow, max-image-preview:large"
+						: "noindex, nofollow"
+				}
+			/>
 		</Head>
 	);
 }
