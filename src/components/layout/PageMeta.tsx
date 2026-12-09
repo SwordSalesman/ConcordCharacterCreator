@@ -48,7 +48,7 @@ export function PageMeta() {
 
 	const name = pathDetails[pathname]?.name;
 
-	const title = `${name ? `${name} | ` : ""}Waystone`;
+	const title = name ? `${name} | Waystone` : "Waystone | Concord LARP";
 	const description =
 		pathDetails[pathname]?.description ??
 		"The Portal for Concordian Heroes. Build and submit your character for Perth's Concord LARP.";
