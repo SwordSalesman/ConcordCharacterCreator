@@ -53,7 +53,7 @@ export function PageMeta() {
 		pathDetails[pathname]?.description ??
 		"The Portal for Concordian Heroes. Build and submit your character for Perth's Concord LARP.";
 	const url = "https://waystone.concordlarp.com";
-	const image = `${url}/og-image.jpg`;
+	const image = `${url}/banner-waystone.jpg`;
 
 	return (
 		<Head>
