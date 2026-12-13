@@ -9,6 +9,7 @@ import {
 	PATH_GROUPS,
 	PATH_HERB_GARDEN,
 	PATH_HERO,
+	PATH_PRIVACY,
 	PST_EMAIL,
 } from "@/utils/constants";
 import { copyText } from "@/utils/odd-jobs";
@@ -23,7 +24,8 @@ export default function Home() {
 
 	return (
 		<>
-			<ContentWrapper layout="narrow" className="gap-4">
+			{/* Fill the screen below the h-12 header, minus ContentWrapper's mb-6, so the footer link sits at the bottom. */}
+			<ContentWrapper layout="narrow" className="gap-4 mb-0 min-h-[calc(100dvh-3.5rem)]">
 				<div className={`mt-2 pt-3 pb-2 text-center ${fadeStripStyle}`}>
 					<h1 className="text-3xl font-bold leading-6">Waystone</h1>
 					<p className="text-xs text-muted-foreground italic leading-5 pt-1">
@@ -78,6 +80,12 @@ export default function Home() {
 						</div>
 					</div>
 				)}
+				<Link
+					href={PATH_PRIVACY}
+					className="mt-auto pt-4 self-center text-xs text-muted-foreground hover:underline"
+				>
+					Privacy Policy
+				</Link>
 			</ContentWrapper>
 			<Link
 				href={PATH_HERB_GARDEN}
