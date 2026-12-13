@@ -5,6 +5,7 @@ import {
 	PATH_GROUPS,
 	PATH_HERB_GARDEN,
 	PATH_HERO,
+	PATH_PRIVACY,
 	PATH_RESET_PASSWORD,
 } from "@/utils/constants";
 import Head from "next/head";
@@ -37,6 +38,11 @@ export function PageMeta() {
 		[PATH_HERB_GARDEN]: {
 			name: "Herb Garden",
 			description: "Manage your humble Concordian apothecary operation in this minigame.",
+			index: true,
+		},
+		[PATH_PRIVACY]: {
+			name: "Privacy Policy",
+			description: "How Waystone collects, uses and stores your information.",
 			index: true,
 		},
 		"/maintenance": { name: "Maintenance" },
