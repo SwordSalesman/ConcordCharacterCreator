@@ -43,7 +43,6 @@ export function PageMeta() {
 		[PATH_PRIVACY]: {
 			name: "Privacy Policy",
 			description: "How Waystone collects, uses and stores your information.",
-			index: true,
 		},
 		"/maintenance": { name: "Maintenance" },
 		[PATH_RESET_PASSWORD]: { name: "Reset Password" },
