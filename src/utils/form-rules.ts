@@ -13,7 +13,6 @@ import {
 	getSkillsData,
 	parseRankedName,
 } from "@/utils/data-helper";
-import { regionIsNotCoastal } from "@/utils/selection-helper";
 
 export interface Remaining {
 	xp: number;
@@ -228,12 +227,21 @@ function skillEligibility(skill: Skill, state: FormState): Eligibility {
 }
 
 // 📖 Investments require a positive tier
-// 📖 Naval investments must be placed in a coastal region.
+// 📖 Naval investments must be placed in a coastal territory.
 // 📖 Congregation investments requires the Priest skill
 function investmentEligibility(investment: Investment, state: FormState): Eligibility {
 	if (state.invTier <= 0) return ineligible("Cannot select an investment when tier is 0");
-	if (investment.name === "Naval" && state.invRegion && regionIsNotCoastal(state.invRegion)) {
-		return ineligible("Naval investments must be in coastal regions");
+	const region = regions.find((item) => item.name === state.invRegion);
+	if (
+		investment.name === "Naval" &&
+		region &&
+		(!region.territories.some((territory) => territory.coastal) ||
+			(state.invTerritory &&
+				!region.territories.some(
+					(territory) => territory.name === state.invTerritory && territory.coastal,
+				)))
+	) {
+		return ineligible("Naval investments must be in coastal territories");
 	}
 	if (investment.name === "Congregation" && !state.skills.some((skill) => skill === "Priest")) {
 		return ineligible("Congregation investments require the Priest skill");
@@ -259,22 +267,28 @@ function diversifyEligibility(option: { name: string }, state: FormState): Eligi
 		: ineligible("This diversification is not available for the selected investment");
 }
 
-// 📖 Regions require a positive tier, and Naval investments may use only coastal regions.
+// 📖 Regions require a positive tier, and Naval investments need a region with a coastal territory.
 function regionEligibility(region: Region, state: FormState): Eligibility {
 	if (state.invTier <= 0) return ineligible("Cannot select a region when tier is 0");
-	if (state.investment === "Naval" && !region.coastal) {
-		return ineligible("Naval investments must be in coastal regions");
+	if (
+		state.investment === "Naval" &&
+		!region.territories.some((territory) => territory.coastal)
+	) {
+		return ineligible("Naval investments must be in coastal territories");
 	}
 	return eligible;
 }
 
-// 📖 A territory must belong to the selected region and requires a positive investment tier.
+// 📖 A territory must belong to the selected region, require a positive tier, and be coastal for Naval.
 function territoryEligibility(territory: string, state: FormState): Eligibility {
 	if (state.invTier <= 0) return ineligible("Cannot select a territory when tier is 0");
 	const region = regions.find((item) => item.name === state.invRegion);
-	return region?.territories.includes(territory)
-		? eligible
-		: ineligible("Choose a territory in the selected region");
+	const territoryData = region?.territories.find((item) => item.name === territory);
+	if (!territoryData) return ineligible("Choose a territory in the selected region");
+	if (state.investment === "Naval" && !territoryData.coastal) {
+		return ineligible("Naval investments must be in coastal territories");
+	}
+	return eligible;
 }
 
 // 📖 Spell choices require Magus; Channel Waystone is separately marked as mandatory.
@@ -360,11 +374,14 @@ function normalizeInvestment(state: FormState): FormState {
 
 	const regionData = regions.find((item) => item.name === invRegion);
 	if (invRegion && !regionData) invRegion = undefined;
-	if (invTerritory && !regionData?.territories.includes(invTerritory)) invTerritory = undefined;
+	if (invTerritory && !regionData?.territories.some((item) => item.name === invTerritory)) {
+		invTerritory = undefined;
+	}
 
 	if (
 		investmentData &&
-		!investmentEligibility(investmentData, { ...state, invTier, invRegion }).eligible
+		!investmentEligibility(investmentData, { ...state, invTier, invRegion, invTerritory })
+			.eligible
 	) {
 		investment = undefined;
 	}
@@ -421,7 +438,10 @@ function normalizeOptions(state: FormState): FormState {
 		const potion = potions.find((item) => item.name === name);
 		return !!potion && potionEligibility(potion, normalized).eligible;
 	});
-	selectedPotions = [...getMandatoryPotions(normalized.skills, normalized.archetype), ...selectedPotions];
+	selectedPotions = [
+		...getMandatoryPotions(normalized.skills, normalized.archetype),
+		...selectedPotions,
+	];
 	selectedPotions = [...new Set(selectedPotions)].slice(0, allowances.potions);
 
 	// 📖 Ceremonies are removed
@@ -615,7 +635,7 @@ function regionChoices(state: FormState): RuleChoice<Region>[] {
 function territoryChoices(state: FormState): RuleChoice<string>[] {
 	const region = regions.find((item) => item.name === state.invRegion);
 	return choiceForList({
-		items: region?.territories ?? [],
+		items: region?.territories.map((territory) => territory.name) ?? [],
 		selectedNames: state.invTerritory ? [state.invTerritory] : [],
 		maximum: 1,
 		nameOf: (item) => item,
@@ -667,7 +687,8 @@ function potionChoices(state: FormState): RuleChoice<Potion>[] {
 		maximum: calculateAllowances(state).maximum.potions,
 		nameOf: (item) => item.name,
 		eligibilityOf: (item) => potionEligibility(item, state),
-		isRequired: (item) => getMandatoryPotions(state.skills, state.archetype).includes(item.name),
+		isRequired: (item) =>
+			getMandatoryPotions(state.skills, state.archetype).includes(item.name),
 	});
 }
 
