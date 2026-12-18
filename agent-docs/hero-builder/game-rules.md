@@ -37,6 +37,7 @@ Rules change rarely and by hand, usually after a ruleset update. Don't change ga
 - **Diversification** (`invDiversify`): Business (mine resources) and Farm (wilderness resources) must pick one. The UI shows "(Select a Diversification)" and submission is blocked until one is chosen.
 - **Territory** must belong to the selected region.
 - **Warning, not a block:** a region not held by your realm runs at half capacity. Naval investments in port territories (`Legend City`, `Bayward South`) are exempt.
+- **Warning, not a block:** The Salt Road is no longer controlled by the Concord and requires explicit permission.
 
 ## Field resets
 
