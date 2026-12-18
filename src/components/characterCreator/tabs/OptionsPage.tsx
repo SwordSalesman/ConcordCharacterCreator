@@ -45,7 +45,7 @@ import { useState } from "react";
 import { Modal } from "@/components/common/Modal/Modal";
 import { Remaining, RuleChoice } from "@/context/formContext";
 import { Warning } from "@/components/common/Warning";
-import { investmentRegionWarning } from "@/utils/validity-helper";
+import { investmentRegionWarning, investmentTerritoryWarning } from "@/utils/validity-helper";
 
 interface OptionItem {
 	name: string;
@@ -275,6 +275,7 @@ export function OptionsPage() {
 					invTerritory: form.invTerritory,
 				})
 			: "";
+	const territoryWarning = investmentTerritoryWarning(form.invTerritory);
 
 	const showSpells = choices.spells.length > 0;
 	const showCrafts = choices.crafts.length > 0;
@@ -455,7 +456,9 @@ export function OptionsPage() {
 					);
 				})}
 			</AccordionSection>
-			<AccordionSection title="Investment Territory" link={selectedRegion?.link} align="left">
+			<AccordionSection title="Investment Territory" link={selectedRegion?.link} align="left"
+				warning={territoryWarning || undefined}
+			>
 				{selectedRegion ? (
 					choices.territories.map((choice) => {
 						const territory = choice.value;

@@ -17,13 +17,13 @@ Rules change rarely and by hand, usually after a ruleset update. Don't change ga
 
 ## Skill-gated options
 
-| Option        | Needs skill  | Capacity                                                        | Mandatory pick (counts toward capacity, can't be removed) |
-| ------------- | ------------ | --------------------------------------------------------------- | --------------------------------------------------------- |
-| Spells        | `Magus`      | 2 + 1 per `Additional Spell` rank                               | `Channel Waystone`                                        |
-| Crafts        | `Artisan`    | 5 + 2 per `Extra Craft` rank                                    | `Artisans Oil`                                            |
-| Starting item | `Artisan`    | 1. Must be a **selected Journeyman** craft                      |                                                           |
-| Potions       | `Apothecary` | 3 + 2 per `Extra Recipe` rank (+1 for Crow Doktor)              | Crow Doktor: `Al-Asah's Antidote`                         |
-| Ceremonies    | none         | **Turned off.** Always pruned to none and none offered          |                                                           |
+| Option        | Needs skill  | Capacity                                               | Mandatory pick (counts toward capacity, can't be removed) |
+| ------------- | ------------ | ------------------------------------------------------ | --------------------------------------------------------- |
+| Spells        | `Magus`      | 2 + 1 per `Additional Spell` rank                      | `Channel Waystone`                                        |
+| Crafts        | `Artisan`    | 5 + 2 per `Extra Craft` rank                           | `Artisans Oil`                                            |
+| Starting item | `Artisan`    | 1. Must be a **selected Journeyman** craft             |                                                           |
+| Potions       | `Apothecary` | 3 + 2 per `Extra Recipe` rank (+1 for Crow Doktor)     | Crow Doktor: `Al-Asah's Antidote`                         |
+| Ceremonies    | none         | **Turned off.** Always pruned to none and none offered |                                                           |
 
 - **Potion locks:** a potion with `allowedRealms` and/or `allowedArchetypes` is available if **either** matches.
 - **Ceremonies are no longer tracked** by the site. `calculateMaxCeremonies` still exists, but ceremonies are never offered or required. Don't re-enable them without being asked.
@@ -31,18 +31,20 @@ Rules change rarely and by hand, usually after a ruleset update. Don't change ga
 ## Investments
 
 - **Tier:** fixed at 1 before the first game (`gamesPlayed === 0`). Afterwards 0–10 (`MAX_INVESTMENT_TIER`). **Tier 0 = destroyed:** it clears the investment, variant, diversification, region and territory. Dropping from 1 to 0 needs confirmation in the UI.
-- **Naval** needs a coastal region. **Congregation** needs the `Priest` skill.
+- **Naval** needs a coastal territory. **Congregation** needs the `Priest` skill.
+- Loading a saved Naval investment in an inland territory clears the investment type but keeps the territory.
 - **Variant** (`invOption`): Wilderness and Mine have a list of variants. Must pick one. The UI shows "(Select a variant)" and submission is blocked until one is chosen.
 - **Diversification** (`invDiversify`): Business (mine resources) and Farm (wilderness resources) must pick one. The UI shows "(Select a Diversification)" and submission is blocked until one is chosen.
 - **Territory** must belong to the selected region.
 - **Warning, not a block:** a region not held by your realm runs at half capacity. Naval investments in port territories (`Legend City`, `Bayward South`) are exempt.
+- **Warning, not a block:** The Salt Road is no longer controlled by the Concord and requires explicit permission.
 
 ## Field resets
 
-| When this changes | These are cleared                              |
-| ----------------- | ---------------------------------------------- |
-| `realm`           | `archetype`, `culturalTag`, `warband`, `sect`  |
-| `investment`      | `invOption`, `invDiversify`                    |
+| When this changes | These are cleared                                |
+| ----------------- | ------------------------------------------------ |
+| `realm`           | `archetype`, `culturalTag`, `warband`, `sect`    |
+| `investment`      | `invOption`, `invDiversify`                      |
 | `invRegion`       | `invTerritory` (even if it would still be valid) |
 
 Every edit adds the field name to `changes`, which reviewers see as highlights. See [saved-format.md](saved-format.md).

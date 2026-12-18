@@ -1,5 +1,10 @@
 import useFormContext from "../../../hooks/use-form-context";
-import { bandWarning, investmentRegionWarning, xpWarning } from "../../../utils/validity-helper";
+import {
+	bandWarning,
+	investmentRegionWarning,
+	investmentTerritoryWarning,
+	xpWarning,
+} from "../../../utils/validity-helper";
 import { Warning } from "@/components/common/Warning";
 import { TextArea } from "@/components/common/Input/Input";
 import { ContentPane } from "@/components/creator/ContentPane/ContentPane";
@@ -31,6 +36,7 @@ export function ReviewPage() {
 
 	const xpWarningText = xpWarning(remaining.xp);
 	const bandWarningText = bandWarning({ warband, realm, bands });
+	const investmentTerritoryWarningText = investmentTerritoryWarning(form.invTerritory);
 	const investmentRegionWarningText =
 		form.invRegion && form.realm
 			? investmentRegionWarning({
@@ -61,6 +67,9 @@ export function ReviewPage() {
 				</Warning>
 			)}
 			{bandWarningText && <Warning>{bandWarningText}</Warning>}
+			{investmentTerritoryWarningText && (
+				<Warning variant="error">{investmentTerritoryWarningText}</Warning>
+			)}
 			{xpWarningText && <Warning variant="warning">{xpWarningText}</Warning>}
 			{investmentRegionWarningText && (
 				<Warning variant="warning">{investmentRegionWarningText}</Warning>

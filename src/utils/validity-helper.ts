@@ -32,6 +32,12 @@ export function investmentRegionWarning({
 	return "";
 }
 
+export function investmentTerritoryWarning(invTerritory?: string) {
+	return invTerritory === "The Salt Road"
+		? "The Salt Road is no longer held by the Concord. Only select this territory if you have been allowed to do so."
+		: "";
+}
+
 export function xpWarning(remainingXp: number) {
 	if (remainingXp < 0) {
 		return `You have spent ${Math.abs(
