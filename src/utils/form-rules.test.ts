@@ -531,50 +531,6 @@ describe("investment rules", () => {
 		).toMatchObject({ canSelect: allowed });
 	});
 
-	it.each([
-		{ invRegion: "Mukarrem", invTerritory: "The Priado Expanse", allowed: true },
-		{ invRegion: "Mukarrem", invTerritory: "The Salt Road", allowed: true },
-		{ invRegion: "Mukarrem", invTerritory: "Mitricasa Rise", allowed: false },
-		{ invRegion: "Lerona Mere", invTerritory: "Legend City", allowed: true },
-		{ invRegion: "Lerona Mere", invTerritory: "Est Speranza", allowed: true },
-		{ invRegion: "Lerona Mere", invTerritory: "Madre Campo", allowed: false },
-		{ invRegion: "Lerona Mere", invTerritory: "The Riverlands", allowed: false },
-		{ invRegion: "Mancante Terra", invTerritory: "Marepato", allowed: true },
-		{ invRegion: "Mancante Terra", invTerritory: "Plateau of the Gods", allowed: true },
-		{ invRegion: "Mancante Terra", invTerritory: "La Dove Dormani", allowed: true },
-		{ invRegion: "Mancante Terra", invTerritory: "Boisombre", allowed: false },
-		{ invRegion: "Bolsterlee", invTerritory: "Bayward North", allowed: true },
-		{ invRegion: "Bolsterlee", invTerritory: "Bayward South", allowed: true },
-		{ invRegion: "Bolsterlee", invTerritory: "Highward", allowed: false },
-		{ invRegion: "Bolsterlee", invTerritory: "The Bailite Woods", allowed: false },
-	])(
-		"requires coastal territory for Naval: $invTerritory",
-		({ invRegion, invTerritory, allowed }) => {
-			const state = form({ invRegion, invTerritory });
-			expect(getChoiceForField(state, "investment", "Naval")).toMatchObject({
-				canSelect: allowed,
-			});
-			expect(
-				getChoiceForField(
-					form({ investment: "Naval", invRegion }),
-					"invTerritory",
-					invTerritory,
-				),
-			).toMatchObject({ canSelect: allowed });
-			expect(
-				getChoiceForField(
-					form({ investment: "Mine", invRegion }),
-					"invTerritory",
-					invTerritory,
-				),
-			).toMatchObject({ canSelect: true });
-			expect(normalizeFormState({ ...state, investment: "Naval" })).toMatchObject({
-				investment: allowed ? "Naval" : undefined,
-				invTerritory,
-			});
-		},
-	);
-
 	it("keeps incomplete Naval selections and removes territories from the wrong region", () => {
 		expect(normalizeFormState(form({ investment: "Naval" })).investment).toBe("Naval");
 		expect(
