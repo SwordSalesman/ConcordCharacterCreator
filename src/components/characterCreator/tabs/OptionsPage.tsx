@@ -433,7 +433,6 @@ export function OptionsPage() {
 					</AccordionSection>
 				</div>
 			)}
-			{territoryWarning && <Warning variant="error">{territoryWarning}</Warning>}
 			<AccordionSection
 				title="Investment Region"
 				link="Map_of_Esterra"
@@ -457,7 +456,9 @@ export function OptionsPage() {
 					);
 				})}
 			</AccordionSection>
-			<AccordionSection title="Investment Territory" link={selectedRegion?.link} align="left">
+			<AccordionSection title="Investment Territory" link={selectedRegion?.link} align="left"
+				warning={territoryWarning || undefined}
+			>
 				{selectedRegion ? (
 					choices.territories.map((choice) => {
 						const territory = choice.value;

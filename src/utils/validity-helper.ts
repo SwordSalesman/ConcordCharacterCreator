@@ -34,7 +34,7 @@ export function investmentRegionWarning({
 
 export function investmentTerritoryWarning(invTerritory?: string) {
 	return invTerritory === "The Salt Road"
-		? "The Salt Road is no longer controlled by the Concord. Only select this territory if you have been explictly allowed to do so."
+		? "The Salt Road is no longer held by the Concord. Only select this territory if you have been allowed to do so."
 		: "";
 }
 
