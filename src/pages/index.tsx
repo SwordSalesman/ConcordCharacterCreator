@@ -33,8 +33,9 @@ export default function Home() {
 					</p>
 				</div>
 				<p className="text-center">
-					Use this site to submit your Hero and Player Groups for Concord LARP.
-					You&apos;ll need to sign in to submit. If you run into an issue, get in touch at{" "}
+					Waystone is the home of the Concord Character Creator. Use this site to submit
+					your Hero and Player Groups for Concord LARP. You&apos;ll need to sign in to
+					submit. If you run into an issue, get in touch at{" "}
 					<i onClick={() => copyText(PST_EMAIL)}>{PST_EMAIL} (click to copy)</i>.
 				</p>
 				<div className="flex flex-col items-center justify-center gap-3">

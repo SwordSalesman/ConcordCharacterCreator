@@ -26,12 +26,12 @@ export function PageMeta() {
 			index: true,
 		},
 		[PATH_HERO]: {
-			name: "Hero",
+			name: "Concord Character Creator",
 			description: "Build your Hero for Perth's Concord LARP and submit it for approval.",
 			index: true,
 		},
 		[PATH_GROUPS]: {
-			name: "Groups",
+			name: "Group Submissions",
 			description: "Submit your Band or Sect for Perth's Concord LARP.",
 			index: true,
 		},
@@ -79,6 +79,21 @@ export function PageMeta() {
 			<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef2f5" />
 			<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14191e" />
 			{!!pathDetails[pathname]?.index && <link rel="canonical" href={url + pathname} />}
+			{/* Google reads the site name, and the older name players still search for, from the home page only. */}
+			{pathname === "/" && (
+				<script
+					type="application/ld+json"
+					dangerouslySetInnerHTML={{
+						__html: JSON.stringify({
+							"@context": "https://schema.org",
+							"@type": "WebSite",
+							name: "Waystone",
+							alternateName: "Concord Character Creator",
+							url: `${url}/`,
+						}),
+					}}
+				/>
+			)}
 			<meta
 				name="robots"
 				content={
